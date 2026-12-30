@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openGame, openHome, progress, spot, stage, watchErrors } from './app';
+import { countOf, openGame, openHome, progress, settled, spot, stage, watchErrors } from './app';
 
 const turnReady = (page: Page, turn: number) => expect(page.locator(`[data-testid="stage"][data-turn="${turn}"][data-phase="play"]:not(.is-locked)`)).toBeVisible({ timeout: 20_000 });
 const press = (page: Page, sel: string) => page.locator(sel).first().dispatchEvent('pointerdown', { isPrimary: true, bubbles: true });
@@ -132,12 +132,8 @@ test('kazoe: count each one, then choose the number', async ({ page }) => {
   await openGame(page, 'kazoe', 2);
   await turnReady(page, 0);
   await expect(page.locator('.stage3d canvas')).toBeVisible();
-  await page.waitForTimeout(2500);
-  const n = await page.evaluate(() => {
-    let k = 0;
-    (window as unknown as { __stage: { scene: { traverse(f: (o: { name: string }) => void): void } } }).__stage.scene.traverse((o) => { if (o.name === 'critter') k++; });
-    return k;
-  });
+  await settled(page, 'critter');
+  const n = await countOf(page, 'critter');
   for (let i = 0; i < n; i++) {
     const p = await spot(page, 'critter', i);
     await page.mouse.click(p.x, p.y);
@@ -153,15 +149,11 @@ test('tsumiki: stack the blue blocks, then choose the sum', async ({ page }) => 
   const errors = watchErrors(page);
   await openGame(page, 'tsumiki', 2);
   await turnReady(page, 0);
-  await page.waitForTimeout(2500);
+  await settled(page, 'block');
   const up = page.locator('.number-keys.is-up');
   // 青い山のいちばん下（＝さいごに描かれたつみき）は、なくなるまでそこにある
   for (let i = 0; i < 6 && !(await up.count()); i++) {
-    const last = await page.evaluate(() => {
-      let k = 0;
-      (window as unknown as { __stage: { scene: { traverse(f: (o: { name: string }) => void): void } } }).__stage.scene.traverse((o) => { if (o.name === 'block') k++; });
-      return k - 1;
-    });
+    const last = (await countOf(page, 'block')) - 1;
     const p = await spot(page, 'block', last);
     await page.mouse.click(p.x, p.y);
     await page.waitForTimeout(150);

@@ -54,3 +54,30 @@ export async function spot(page: Page, name: string, i = 0): Promise<{ x: number
     [name, i] as const,
   );
 }
+
+/** 3D の物が落ちてきて、止まるまで待つ（GPU のない CI では、決まった秒数だと足りないことがある） */
+export async function settled(page: Page, name: string) {
+  let prev = '';
+  let same = 0;
+  await expect
+    .poll(
+      async () => {
+        const p = await spot(page, name, 0).then(async (a) => {
+          const n = await countOf(page, name);
+          return `${n}/${Math.round(a.x)},${Math.round(a.y)}/${JSON.stringify(await spot(page, name, n - 1), (_k, v) => (typeof v === 'number' ? Math.round(v / 3) : v))}`;
+        }).catch(() => '');
+        same = p && p === prev ? same + 1 : 0;
+        prev = p;
+        return same;
+      },
+      { timeout: 40_000, intervals: [300] },
+    )
+    .toBeGreaterThanOrEqual(3);
+}
+
+export const countOf = (page: Page, name: string) =>
+  page.evaluate((n) => {
+    let k = 0;
+    (window as unknown as { __stage: { scene: { traverse(f: (o: { name: string }) => void): void } } }).__stage.scene.traverse((o) => { if (o.name === n) k++; });
+    return k;
+  }, name);
