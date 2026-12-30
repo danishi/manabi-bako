@@ -15,6 +15,7 @@
 | `npm run icons` | `public/favicon.svg` から PWA のアイコンを作りなおす |
 | `node scripts/shots.mjs <出力先> [縦\|横\|小] [id…]` | 見た目の確認用のスクリーンショット（`vite preview --port 4174` が先。`LEVEL=4` でむずかしさ、id に `reward` でごほうび） |
 
+変更は PR を作らず、main に直接 push する（ユーザー判断）。
 完了の条件: `npm run build`・`npm test`・`npm run e2e` がすべて通ること。main への push で、テストのあと GitHub Pages に自動で公開される。
 
 ## 遊びの足しかた
