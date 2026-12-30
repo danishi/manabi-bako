@@ -1,0 +1,56 @@
+import { expect, type Page } from '@playwright/test';
+
+/** CI は GPU がないので、影なしの軽い 3D にする */
+export const APP = process.env.CI || process.env.E2E_LITE ? './?e2e&lite' : './?e2e';
+
+export function watchErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  return errors;
+}
+
+export async function openHome(page: Page) {
+  await page.goto(APP);
+  await page.getByTestId('boot').click({ force: true });
+  await expect(page.getByTestId('home-screen')).toBeVisible();
+}
+
+type Hook = { __manabi: { ui: { getState(): { play(id: string): void } }; progress: { getState(): { stickers: number; levels: Record<string, number>; items: Record<string, unknown> }; setState(s: object): void } } };
+
+export async function openGame(page: Page, id: string, level = 1) {
+  await openHome(page);
+  await page.evaluate(([g, l]) => (window as unknown as Hook).__manabi.progress.setState({ levels: { [g as string]: l } }), [id, level] as const);
+  await page.getByTestId(`open-${id}`).click({ force: true });
+  await expect(page.getByTestId(`game-${id}`)).toBeVisible();
+}
+
+export const stage = (page: Page) => page.getByTestId('stage');
+
+export async function progress(page: Page) {
+  return page.evaluate(() => {
+    const s = (window as unknown as Hook).__manabi.progress.getState();
+    return { stickers: s.stickers, levels: s.levels, items: s.items };
+  });
+}
+
+/** 3D の中の、名前が `name` の i 番めの物の、画面での位置 */
+export async function spot(page: Page, name: string, i = 0): Promise<{ x: number; y: number }> {
+  return page.evaluate(
+    ([n, k]) => {
+      type V = { x: number; y: number; z: number; project(c: unknown): V };
+      type O = { name: string; updateWorldMatrix(a: boolean, b: boolean): void; matrixWorld: { elements: number[] }; traverse(f: (o: O) => void): void };
+      const { scene, camera, el } = (window as unknown as { __stage: { scene: O; camera: { position: { clone(): V & { set(x: number, y: number, z: number): V } } }; el: HTMLElement } }).__stage;
+      const list: O[] = [];
+      scene.traverse((o) => o.name === n && list.push(o));
+      const o = list[k as number];
+      if (!o) throw new Error(`3D に ${n} ${k} がない（${list.length} こ）`);
+      o.updateWorldMatrix(true, false);
+      const m = o.matrixWorld.elements;
+      const v = camera.position.clone().set(m[12]!, m[13]! + (n === 'critter' || String(n).startsWith('pad') ? 0.7 : 0), m[14]!).project(camera);
+      const r = el.getBoundingClientRect();
+      return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+    },
+    [name, i] as const,
+  );
+}
