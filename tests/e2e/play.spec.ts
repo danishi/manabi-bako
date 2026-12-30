@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { APP, countOf, openGame, openHome, progress, settled, spot, stage, watchErrors } from './app';
+import { APP, countOf, openGame, openHome, progress, settled, spot, stage, steady, watchErrors } from './app';
 
 const turnReady = (page: Page, turn: number) => expect(page.locator(`[data-testid="stage"][data-turn="${turn}"][data-phase="play"]:not(.is-locked)`)).toBeVisible({ timeout: 20_000 });
 const press = (page: Page, sel: string) => page.locator(sel).first().dispatchEvent('pointerdown', { isPrimary: true, bubbles: true });
@@ -106,7 +106,7 @@ test('nazori: tracing the strokes in order finishes the letter', async ({ page }
   await turnReady(page, 0);
   // 盤面が出て、ぽんと大きくなる動きが終わってから座標をとる
   await expect(page.getByTestId('nazori')).toBeVisible();
-  await page.waitForTimeout(600);
+  await steady(page, 'nazori');
   const strokes = await page.locator('.nz-base').count();
   for (let s = 0; s < strokes; s++) {
     const line = await page.evaluate((i) => {
@@ -121,6 +121,33 @@ test('nazori: tracing the strokes in order finishes the letter', async ({ page }
     await page.mouse.move(line[0]!.x, line[0]!.y);
     await page.mouse.down();
     for (const p of line) await page.mouse.move(p.x, p.y, { steps: 2 });
+    await page.mouse.up();
+  }
+  await solved(page);
+  expect(errors).toEqual([]);
+});
+
+test('nazori: a quick finger on a slow device still finishes the letter', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openGame(page, 'nazori', 2);
+  await turnReady(page, 0);
+  // 盤面が出て、ぽんと大きくなる動きが終わってから座標をとる
+  await expect(page.getByTestId('nazori')).toBeVisible();
+  await steady(page, 'nazori');
+  const strokes = await page.locator('.nz-base').count();
+  for (let s = 0; s < strokes; s++) {
+    const line = await page.evaluate((i) => {
+      const path = document.querySelectorAll<SVGPathElement>('.nz-base')[i]!;
+      const m = path.getScreenCTM()!;
+      const len = path.getTotalLength();
+      return Array.from({ length: 7 }, (_, k) => {
+        const p = path.getPointAtLength((len * k) / 6).matrixTransform(m);
+        return { x: p.x + 0, y: p.y };
+      });
+    }, s);
+    await page.mouse.move(line[0]!.x, line[0]!.y);
+    await page.mouse.down();
+    for (const p of line) await page.mouse.move(p.x, p.y);
     await page.mouse.up();
   }
   await solved(page);

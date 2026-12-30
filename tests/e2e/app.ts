@@ -103,3 +103,17 @@ export const countOf = (page: Page, name: string) =>
     (window as unknown as { __stage: { scene: { traverse(f: (o: { name: string }) => void): void } } }).__stage.scene.traverse((o) => { if (o.name === n) k++; });
     return k;
   }, name);
+
+/** 出てくるときの動き（ぽんと大きくなる など）が終わって、場所と大きさが決まるまで待つ */
+export async function steady(page: Page, testId: string) {
+  let prev = '';
+  let same = 0;
+  await expect
+    .poll(async () => {
+      const now = JSON.stringify(await page.getByTestId(testId).first().boundingBox());
+      same = now === prev ? same + 1 : 0;
+      prev = now;
+      return same;
+    }, { intervals: [120], timeout: 20_000 })
+    .toBeGreaterThanOrEqual(3);
+}
