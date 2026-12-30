@@ -7,6 +7,8 @@ import { makePairs, PAIRS_MAX_LEVEL } from './hirakana/pairs';
 import { KANJI_MAX_LEVEL, kanjiTags, makeKanjiQuestion } from './kanji/question';
 import { KATACHI_MAX_LEVEL, makePieces } from './katachi/question';
 import { countTags, KAZOE_MAX_LEVEL, makeCount } from './kazoe/question';
+import { makeSolid, RITTAI_MAX_LEVEL, RITTAI_TURNS, solidTags } from './rittai/question';
+import { shapeKey } from './rittai/solid';
 import { makeTrace, NAZORI_MAX_LEVEL, traceTags } from './nazori/question';
 
 const each = (max: number, n: number, f: (level: number, turn: number) => void) => {
@@ -95,6 +97,7 @@ describe('questions do not repeat', () => {
     each(KAZOE_MAX_LEVEL, 1, (l) => expect(play((t) => makeCount(l, t), countTags, (q) => `${q.mode}${q.kind}${q.n}${q.items.length}${q.plates}`, 5), `kazoe ${l}`).toBe(0));
     each(SUM_MAX_LEVEL, 1, (l) => expect(play((t) => makeSum(l, t), sumTags, (q) => `${q.op}${q.a},${q.b}`, 5), `sum ${l}`).toBeLessThan(0.02));
     each(NAZORI_MAX_LEVEL, 1, (l) => expect(play(() => makeTrace(l), traceTags, (q) => q.text, 3), `nazori ${l}`).toBe(0));
+    each(RITTAI_MAX_LEVEL, 1, (l) => expect(play((t) => makeSolid(l, t), solidTags, (q) => (q.model ? `${q.model.name}${q.slots.map((s) => shapeKey(s))}` : `${q.mode}${shapeKey(q.shown)}`), RITTAI_TURNS), `rittai ${l}`).toBe(0));
     each(6, 1, (l) => expect(play((t) => makeSequence(l, t, 4), (s) => [{ key: s.join(''), gap: 40 }], (s) => s.join(''), 4), `mane ${l}`).toBe(0));
   });
 });

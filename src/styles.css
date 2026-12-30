@@ -61,7 +61,8 @@ svg { display: block; }
 .pic-count .glyph { flex: 1; min-height: 0; max-height: 80px; } .pic-count > svg:last-child { height: 30%; max-height: 34px; }
 .cell-stickers { display: flex; justify-content: center; align-items: center; }
 .cell-stickers .sticker { font-size: min(9.5vw, 46px); margin: 0 -8px; }
-.sticker-empty { opacity: .7; }
+.cell-stickers { gap: min(2.4vw, 14px); } .cell-stickers .sticker { margin: 0; }
+.sticker-spot { width: min(9.5vw, 46px); aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, .3); display: grid; place-items: center; font-size: min(5.6vw, 28px); } .sticker-spot.is-next { box-shadow: 0 0 0 3px var(--yellow); transform: scale(calc(1 + var(--beat) * .1)); }
 .home-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .updated { color: #7a5a00; font-size: 11px; white-space: nowrap; }
 .home-foot .updated { padding-left: 8px; }
@@ -77,7 +78,9 @@ svg { display: block; }
 .game-3d { background: none; pointer-events: none; }
 .game-3d .bar button, .game-3d .key, .game-3d .reward, .game-3d .rest { pointer-events: auto; }
 .game-3d::before { z-index: -1; }
-.stage3d { position: fixed; inset: 0; background: linear-gradient(#a9deff 0 38%, #ffe9b3 62%); }
+.stage3d { position: fixed; inset: 0; background: #8fd4ff; } .stage3d > div { position: absolute !important; inset: 0; }
+.backdrop { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cloud { animation: drift 26s ease-in-out infinite alternate; } .cloud + .cloud { animation-duration: 34s; animation-direction: alternate-reverse; } @keyframes drift { to { translate: 34px 0; } }
 .bar { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; gap: 10px; }
 .round-btn { flex: none; width: 58px; height: 58px; border-radius: 50%; background: #fff; color: var(--ink); display: grid; place-items: center; box-shadow: 0 5px 0 rgba(42, 33, 64, .28); }
 .round-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(42, 33, 64, .28); }
@@ -178,7 +181,7 @@ svg { display: block; }
 .number-keys.is-up { transform: none; }
 .key-num { width: var(--s); aspect-ratio: .84; color: #fff; font-size: calc(var(--s) * .16); animation: none; }
 .key-num .key-face { grid-template-rows: 1fr auto; padding: 6% 8% 17%; } .key-num .glyph, .key-num .num2 { height: calc(var(--s) * .66); }
-.dots { display: grid; grid-template-columns: repeat(var(--cols), auto); gap: calc(var(--s) * .035); } .dots i { width: calc(var(--s) * .085); aspect-ratio: 1; border-radius: 50%; background: #fff; }
+.dots { display: grid; grid-template-columns: repeat(var(--cols), auto); gap: calc(var(--s) * .035); } .dots i { width: calc(var(--s) * .085); aspect-ratio: 1; border-radius: 50%; background: #fff; } .dots.many { gap: calc(var(--s) * .024) calc(var(--s) * .035); } .dots.many i { width: calc(var(--s) * .058); }
 .sum { display: flex; align-items: center; gap: 1.6vmin; font-size: min(9vw, 6vh); } .sum i { font-style: normal; }
 .sum b { width: min(16vw, 11vh); aspect-ratio: 1; border-radius: 24%; color: #fff; display: grid; place-items: center; padding: 1.4vmin; } .sum-q { background: #fff; color: var(--ink) !important; } .sum-ans { background: var(--green); animation: pop-in .4s cubic-bezier(.3, 2, .5, 1); }
 .mane { display: flex; flex-direction: column; align-items: center; gap: 1vmin; } .mane-face { font-size: min(18vw, 11vh); line-height: 1.1; transform: scale(calc(1 + var(--beat) * .15)); }
@@ -275,7 +278,19 @@ svg { display: block; }
   .pairs.p5 .pair-row, .pairs.p6 .pair-row { flex-wrap: nowrap; max-width: none; } .pairs.p5 .card, .pairs.p6 .card { width: min(14vw, 27vh, 180px); }
   .keys.n6 { --s: min(14vw, 28vh, 170px); } .number-keys { --s: min(13vw, 21vh, 145px); }
 }
+/* 小さい横画面では、シールちょうのマスがせまい */
+@media (orientation: landscape) and (max-height: 460px) { .cell-stickers > :nth-child(n + 3) { display: none; } .cell-stickers .sticker { font-size: 30px; } .sticker-spot { width: 32px; font-size: 18px; } }
+.solid-views { padding-bottom: 20px; } .keys.solid-views { --s: min(27vw, 20vh, 160px); } .keys.solid-views.n4 { --s: min(21vw, 20vh, 160px); max-width: none; flex-wrap: nowrap; gap: 3vmin; } .top-view { width: 100%; height: 100%; }
 .solid-dots { display: flex; gap: 10px; padding-top: 4px; } .solid-dots i { width: 24px; height: 24px; border-radius: 7px; background: rgba(42, 33, 64, .2); } .solid-dots i.on { background: var(--orange); animation: pop-in .3s cubic-bezier(.3, 2, .5, 1); }
+@media (orientation: portrait) {
+  /* 読みをえらぶボタンは、かならず 2 列（1 列になると、4 つめが画面の外に出る） */
+  .keys-yomi.n4 { --s: min(30vw, 18vh, 170px); }
+  /* おなじ おと: 4 まいは 2 列にして、カードを大きくする */
+  .pairs.p4 .pair-row { flex-wrap: wrap; max-width: calc(var(--c) * 2 + 4vmin); --c: min(31vw, 16vh, 170px); } .pairs.p4 .card { width: var(--c); } .pairs.p4 .pair-mid { font-size: 9vmin; }
+  .pairs.p3 .card { width: min(29vw, 25vh, 200px); }
+  /* なぞりがき: 上に絵（なにの字か）、下に ことばの進みぐあい */
+  .nazori { display: flex; flex-direction: column; justify-content: space-evenly; } .nazori-pic { position: static; order: -1; font-size: min(26vw, 13vh); } .nazori-word { position: static; justify-content: center; } .nazori-board { flex: 0 1 auto; min-height: 0; }
+}
 /* さいごの 1 マスだけが次の段にあふれたら、段いっぱいに広げる */
 @media (orientation: portrait) { .cell:last-child:nth-child(3n + 1) { grid-column: 1 / -1; } }
 @media (orientation: landscape) and (min-height: 461px) { .cell:last-child:nth-child(4n + 1) { grid-column: 1 / -1; } }

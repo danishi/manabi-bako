@@ -12,6 +12,7 @@ export function Home() {
   const { play, go } = useUi.getState();
   const stickers = useProgress((s) => s.stickers);
   const order = useProgress((s) => s.order);
+  const have = Math.min(stickers, STICKERS.length);
   useEffect(() => audio.playSong('home', 1), []);
 
   return (
@@ -38,7 +39,9 @@ export function Home() {
           onClick={() => go('stickers')}
         >
           <span className="cell-pic cell-stickers">
-            {stickers ? order.slice(Math.max(0, Math.min(stickers, STICKERS.length) - 3), Math.min(stickers, STICKERS.length)).map((i) => <span key={i} className="sticker">{STICKERS[i]}</span>) : <span className="sticker sticker-empty">?</span>}
+            {/* もっているシール（新しいものから 4 まい）と、つぎに入る場所 */}
+            {order.slice(Math.max(0, have - 4), have).map((i) => <span key={i} className="sticker">{STICKERS[i]}</span>)}
+            {Array.from({ length: Math.max(0, 5 - Math.min(have, 4)) }, (_, i) => (have + i < STICKERS.length ? <span key={`s${i}`} className={`sticker-spot${i ? '' : ' is-next'}`}>{i ? '' : '？'}</span> : null))}
           </span>
           <span className="cell-name">シールちょう</span>
         </button>

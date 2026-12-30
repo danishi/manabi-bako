@@ -199,7 +199,7 @@ test('@wide rittai: put the right solids in, by tap and by drag', async ({ page 
   const solid = page.getByTestId('solid');
   // 1 つめは、ひっぱって はめる
   const from = await okPiece(page);
-  const to = await spot(page, 'hole');
+  const to = await spot(page, 'hole-cell');
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
   await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 4 });
@@ -225,7 +225,7 @@ test('rittai: turn a solid until it fits', async ({ page }) => {
     if (!(await countOf(page, 'piece-ok'))) break;
     await settled(page, 'piece-ok');
     const from = await okPiece(page);
-    const to = await spot(page, 'hole');
+    const to = await spot(page, 'hole-cell');
     await page.mouse.move(from.x, from.y);
     await page.mouse.down();
     await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 3 });
@@ -242,6 +242,53 @@ test('rittai: turn a solid until it fits', async ({ page }) => {
   await solved(page);
   expect(errors).toEqual([]);
 });
+
+test('rittai: count a pile, then find the same solid', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openGame(page, 'rittai', 1, 1);
+  const solid = page.getByTestId('solid');
+  await turnReady(page, 1);
+  await expect(solid).toHaveAttribute('data-mode', 'count');
+  await settled(page, 'stand');
+  await expect(page.locator('[data-ok="true"]')).toHaveAttribute('aria-label', String(await countOf(page, 'pile')));
+  await press(page, '[data-ok="true"]');
+  await solved(page, 1);
+  await openGame(page, 'rittai', 1, 3);
+  await turnReady(page, 3);
+  await expect(solid).toHaveAttribute('data-mode', 'same');
+  await settled(page, 'piece-ok');
+  const p = await okPiece(page);
+  await page.mouse.click(p.x, p.y);
+  await expect(stage(page)).toHaveClass(/is-locked/);
+  expect(errors).toEqual([]);
+});
+
+/** どの出題の形でも、えらぶものが画面の外に切れたり、小さすぎたりしない */
+for (const [id, turns] of [['hiragana', 5], ['kanji', 5], ['narabi', 5], ['hirakana', 1]] as const)
+  test(`@wide ${id}: every choice is on the screen and big enough for a small finger`, async ({ page }) => {
+    const small = page.viewportSize()!;
+    // ホーム画面から開くと、ブラウザのバーがないぶん縦に長い。折り返しかたが変わるので、いくつかの高さで見る
+    const sizes = small.height > small.width ? [small, ...[740, 852].map((height) => ({ width: small.width, height }))] : [small];
+    for (const level of [2, 5])
+      for (let turn = 0; turn < turns; turn++) {
+        await openGame(page, id, level, turn);
+        await turnReady(page, turn);
+        const items = page.locator('[data-testid="choice"], [data-testid="tile"], .card');
+        await expect(items.first()).toBeVisible();
+        for (const size of sizes) {
+          await page.setViewportSize(size);
+          const bad = await items.evaluateAll((els) => els.map((e) => {
+            // 出てくるときの動き（拡大）に左右されない大きさと場所
+            const el = e as HTMLElement;
+            const r = el.getBoundingClientRect();
+            const [cx, cy, w, h] = [r.left + r.width / 2, r.top + r.height / 2, el.offsetWidth, el.offsetHeight];
+            return cx - w / 2 >= -1 && cx + w / 2 <= innerWidth + 1 && cy - h / 2 >= 0 && cy + h / 2 <= innerHeight + 1 && Math.min(w, h) >= 44 ? '' : `${el.textContent || el.ariaLabel} ${[cx, cy, w, h].map(Math.round)}`;
+          }).filter(Boolean));
+          expect(bad, `レベル ${level} の ${turn + 1} 問め（${size.width}×${size.height}）`).toEqual([]);
+        }
+        await page.setViewportSize(small);
+      }
+  });
 
 test('manekko: repeat the song', async ({ page }) => {
   const errors = watchErrors(page);

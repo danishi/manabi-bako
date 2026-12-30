@@ -18,8 +18,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${port}/manabi-bako/`,
     trace: 'retain-on-failure',
-    // WebKit を入れていない手元では、E2E_CHROME=1 でインストールずみの Chrome を使う
-    ...(process.env.E2E_CHROME ? { browserName: 'chromium' as const, channel: 'chrome' } : {}),
+    // WebKit を入れていない手元では、E2E_CHROME=1 でインストールずみの Chrome を使う（別の場所の Chromium なら、そのパスを書く）
+    ...(process.env.E2E_CHROME ? { browserName: 'chromium' as const, ...(process.env.E2E_CHROME.includes('/') ? { launchOptions: { executablePath: process.env.E2E_CHROME, args: ['--no-sandbox', '--enable-unsafe-swiftshader'] } } : { channel: 'chrome' }) } : {}),
   },
   projects: [
     { name: 'iphone', use: { ...device('iPhone 16') } },

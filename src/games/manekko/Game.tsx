@@ -99,8 +99,8 @@ export default function Game({ level, turn, hint, locked, api }: TurnProps) {
 }
 
 function PuyoScene({ pads, hits, glow, happy, onTap }: { pads: number; hits: RefObject<number[]>; glow: number; happy: boolean; onTap: (p: number, e: ThreeEvent<PointerEvent>) => void }) {
-  useFitCamera(5.8, 7.4, [0, 1, 0], 0.7);
-  const at = pads === 3 ? [[-1.3, 0.9], [1.3, 0.9], [0, -1.4]] : [[-1.3, -1.25], [1.3, -1.25], [-1.3, 1.25], [1.3, 1.25]];
+  useFitCamera(5.1, 7.6, [0, window.innerHeight > window.innerWidth ? 1.7 : 1.1, 0], 0.7);
+  const at = pads === 3 ? [[-1.25, 1.2], [1.25, 1.2], [0, -1.5]] : [[-1.25, -1.6], [1.25, -1.6], [-1.25, 1.6], [1.25, 1.6]];
   return (
     <>
       {at.map(([x, z], i) => (

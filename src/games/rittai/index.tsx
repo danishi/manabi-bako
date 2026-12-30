@@ -1,5 +1,5 @@
 import type { GameDef } from '../types';
-import { RITTAI_MAX_LEVEL } from './question';
+import { RITTAI_MAX_LEVEL, RITTAI_TURNS } from './question';
 
 /** ななめ上から見た立方体 */
 const Iso = ({ x, y, c, d, e }: { x: number; y: number; c: string; d: string; e: string }) => (
@@ -14,7 +14,7 @@ export default {
   category: 'puzzle',
   view: '3d',
   order: 35,
-  turns: 3,
+  turns: RITTAI_TURNS,
   maxLevel: RITTAI_MAX_LEVEL,
   song: 'puzzle',
   icon: (

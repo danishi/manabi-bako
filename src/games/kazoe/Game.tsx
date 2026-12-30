@@ -73,9 +73,12 @@ function Count({ q, hint, locked, api }: TurnProps & { q: CountQuestion }) {
 }
 
 function CountScene({ q, spots, counted, hint, happy, onTap }: { q: CountQuestion; spots: Spot[]; counted: number[]; hint: number; happy: boolean; onTap: (i: number, e: ThreeEvent<PointerEvent>) => void }) {
+  const tall = window.innerHeight > window.innerWidth;
   const depth = Math.max(...spots.map((s) => s.z)) * 2;
   const width = Math.max(...spots.map((s) => Math.abs(s.x))) * 2;
-  useFitCamera(Math.max(4.6, width + 2), Math.max(6, (depth * 0.8 + 1.9) / 0.5), [0, 0.45, 0.1], 0.85);
+  const h = Math.max(6, (depth * 0.8 + 1.9) / 0.5);
+  // 上の数字と下のボタンのあいだの、まん中に置く（見る点を上げると、絵は下がる）
+  useFitCamera(Math.max(4.6, width + (tall ? 2.1 : 3.2)), h, [0, 0.45 + (tall ? 0.95 : 0.35), 0.1], 0.85);
   const next = q.items.findIndex((k, i) => k === q.kind && !counted.includes(i));
   return (
     <>
@@ -124,11 +127,13 @@ function onPlate(n: number): [number, number][] {
 }
 
 function CompareScene({ plates, kind, right, hint, picked, happy, onTap }: { plates: readonly [number, number]; kind: CritterId; right: number; hint: number; picked: number | null; happy: boolean; onTap: (side: number, e: ThreeEvent<PointerEvent>) => void }) {
-  useFitCamera(8.6, 8.4, [0, 0, 0], 0.85);
+  // 縦長の画面では、おさらを上下にならべて大きく見せる
+  const tall = window.innerHeight > window.innerWidth;
+  useFitCamera(tall ? 4.7 : 8.6, tall ? 9.6 : 7, [0, tall ? 0.6 : 0.3, 0], 0.85);
   return (
     <>
       {plates.map((n, side) => (
-        <Springy key={side} to={[side ? 2.1 : -2.1, 0, 0]} from={[side ? 9 : -9, 0, 0]} hop={happy && side === right ? 100 : hint >= 2 && side === right ? hint : picked === side ? 1 : 0} onTap={(e) => onTap(side, e)}>
+        <Springy key={side} to={tall ? [0, 0, side ? 2.4 : -2.4] : [side ? 2.1 : -2.1, 0, 0]} from={[side ? 9 : -9, 0, tall ? (side ? 2.4 : -2.4) : 0]} hop={happy && side === right ? 100 : hint >= 2 && side === right ? hint : picked === side ? 1 : 0} onTap={(e) => onTap(side, e)}>
           <mesh receiveShadow castShadow position={[0, 0.12, 0]} name={side === right ? 'target' : 'plate'}>
             <cylinderGeometry args={[1.95, 1.7, 0.24, 40]} />
             <meshStandardMaterial color={side ? '#8fd6ff' : '#ffc1da'} roughness={0.5} />

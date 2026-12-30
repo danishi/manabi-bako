@@ -18,17 +18,18 @@ async function slowDown(page: Page) {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate });
 }
 
-export async function openHome(page: Page) {
+export async function openHome(page: Page, turn = 0) {
   await slowDown(page);
-  await page.goto(APP);
+  await page.goto(turn ? `${APP}&turn=${turn}` : APP);
   await page.getByTestId('boot').click({ force: true });
   await expect(page.getByTestId('home-screen')).toBeVisible();
 }
 
 type Hook = { __manabi: { ui: { getState(): { play(id: string): void } }; progress: { getState(): { stickers: number; levels: Record<string, number>; items: Record<string, unknown> }; setState(s: object): void } } };
 
-export async function openGame(page: Page, id: string, level = 1) {
-  await openHome(page);
+/** `turn` を書くと、その問題からはじめる */
+export async function openGame(page: Page, id: string, level = 1, turn = 0) {
+  await openHome(page, turn);
   await page.evaluate(([g, l]) => (window as unknown as Hook).__manabi.progress.setState({ levels: { [g as string]: l } }), [id, level] as const);
   await page.getByTestId(`open-${id}`).click({ force: true });
   await expect(page.getByTestId(`game-${id}`)).toBeVisible();

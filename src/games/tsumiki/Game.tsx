@@ -81,7 +81,7 @@ const Block = ({ color, happy }: { color: string; happy: boolean }) => (
 /** 「いくつで」の、まだないつみき */
 const Ghost = () => (
   <mesh geometry={roundedBox(0.94, 0.94, 0.94)}>
-    <meshStandardMaterial color="#ffffff" transparent opacity={0.42} depthWrite={false} />
+    <meshStandardMaterial color="#ffffff" transparent opacity={0.66} depthWrite={false} />
   </mesh>
 );
 

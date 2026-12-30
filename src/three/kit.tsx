@@ -152,14 +152,15 @@ export function Springy({ to, scale = 1, from, delay = 0, children, onTap, hop, 
 }
 
 /** 画面の形に合わせて、横 `w`・縦 `h` の範囲がいつもおさまるようにカメラを引く */
-export function useFitCamera(w: number, h: number, look: [number, number, number], tilt = 0.32) {
+export function useFitCamera(w: number, h: number, look: [number, number, number], tilt = 0.32, fov = 32) {
   const applied = useRef('');
   useEffect(() => () => void (applied.current = ''), []);
   useFrame(({ camera, size }) => {
-    const key = `${size.width}x${size.height}/${w}/${h}/${tilt}/${look.join()}`;
+    const key = `${size.width}x${size.height}/${w}/${h}/${tilt}/${fov}/${look.join()}`;
     if (applied.current === key || !('fov' in camera)) return;
     applied.current = key;
-    const half = Math.tan(((camera.fov as number) * Math.PI) / 360);
+    camera.fov = fov;
+    const half = Math.tan((fov * Math.PI) / 360);
     const d = Math.max(h / 2 / half, w / 2 / half / (size.width / size.height));
     camera.position.set(look[0], look[1] + Math.sin(tilt) * d, look[2] + Math.cos(tilt) * d);
     camera.lookAt(...look);

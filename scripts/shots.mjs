@@ -8,7 +8,7 @@ mkdirSync(out, { recursive: true });
 const LEVEL = Number(process.env.LEVEL ?? 1);
 const ids = only.length ? only.filter((x) => x !== 'reward') : ['hiragana', 'katakana', 'nazori', 'hirakana', 'kanji', 'kazoe', 'tsumiki', 'katachi', 'jigsaw', 'narabi', 'manekko'];
 const viewport = dir === '横' ? { width: 1194, height: 834 } : dir === '小' ? { width: 844, height: 390 } : { width: 393, height: 760 };
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : { channel: 'chrome' });
 const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: true });
 const log = (p) => p.on('pageerror', (e) => console.log('ERR', String(e))) && p.on('console', (m) => m.type() === 'error' && console.log('CONSOLE', m.text()));
 async function home(page) {
@@ -30,7 +30,7 @@ if (only.some((x) => x.includes(':'))) {
       await page.getByTestId('home-screen').waitFor();
       await page.evaluate(([g, l]) => window.__manabi.progress.setState({ levels: { [g]: l } }), [id, Number(level)]);
       await page.getByTestId(`open-${id}`).click({ force: true });
-      await page.waitForTimeout(3200);
+      await page.waitForTimeout(Number(process.env.WAIT ?? 3200));
       await page.screenshot({ path: `${out}/${id}-${level}-${turn}.png` });
       await page.close();
     }

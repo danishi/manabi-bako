@@ -10,10 +10,10 @@
 | `npm run dev` | 開発サーバー。`?e2e` でテスト用フック `window.__manabi`（ストアと音）・`window.__stage`（three のシーン）、`?lite` で影なしの軽い 3D |
 | `npm run build` | 型チェック＋本番ビルド |
 | `npm test` | Vitest（ロジックと、本物の読み上げモデルでの読みの確認） |
-| `npm run e2e` | Playwright（WebKit。iPhone 16 縦と、`@wide` だけ iPad 横）。先に build が必要。`E2E_CHROME=1` で手元の Chrome を使う |
+| `npm run e2e` | Playwright（WebKit。iPhone 16 縦と、`@wide` だけ iPad 横）。先に build が必要。`E2E_CHROME=1` で手元の Chrome を使う（クラウドの環境では `E2E_CHROME=/opt/pw-browsers/chromium E2E_LITE=1`） |
 | `npm run strokes` | 書き順データを KanjiVG から作りなおす（文字を足したとき。`scripts/gen-strokes.mjs` の一覧に足す） |
 | `npm run icons` | `public/favicon.svg` から PWA のアイコンを作りなおす |
-| `node scripts/shots.mjs <出力先> [縦\|横\|小] [id…]` | 見た目の確認用のスクリーンショット（`vite preview --port 4174` が先。`LEVEL=4` でむずかしさ、id に `reward` でごほうび、`hiragana:5:1` で「レベル 5 の 2 問め」） |
+| `node scripts/shots.mjs <出力先> [縦\|横\|小] [id…]` | 見た目の確認用のスクリーンショット（`vite preview --port 4174` が先。`LEVEL=4` でむずかしさ、id に `reward` でごほうび、`hiragana:5:1` で「レベル 5 の 2 問め」。`CHROME=<パス>` でブラウザを、`WAIT=7000` で撮るまでの時間を指定） |
 
 変更は PR を作らず、main に直接 push する（ユーザー判断）。
 完了の条件: `npm run build`・`npm test`・`npm run e2e` がすべて通ること。main への push で、テストのあと GitHub Pages に自動で公開される。
@@ -33,7 +33,12 @@ CI（`.github/workflows/ci.yml`）は速さを保つ（ユーザー要望。「�
    - 3D は `useScene3D(<Scene />)`（`src/three/tunnel.ts`）で常駐の Canvas に中身を送り、ボタンは DOM で手前に重ねる。部品は `src/three/kit.tsx`。
 4. ルール（問題の作りかた）は純ロジックに分け、Vitest で「答えが必ず 1 つ」を確かめる。`tests/e2e/play.spec.ts` に 1 本足す。
 
-立体パズル（`rittai`）のつみきは 1×1×1 のマスの集まり。組み立てるものは `models.ts` に段ごとの文字で書き足せる（切り分けと、まぎらわしい選択肢は `solid.ts` が作る）。
+立体パズル（`rittai`）のつみきは 1×1×1 のマスの集まり。
+
+- 組み立てるものは `models.ts` に段ごとの文字で書き足せる。**目・車輪・まど などの `deco` をつけて、ひと目で何か分かるようにする**（つみきの色だけでは、何の形か分からない）。左が前。
+- 穴は、上から順にはずせる切りかただけを使う（`peel`。途中のつみきが宙にうかない）。穴が見えるか・数えられるかは `view.ts` の `readable`・`topsSeen` で確かめる。
+- 見せかたは `view.ts` にまとめる。つみきと見本はいつも同じ「ななめ上」の向きで見せ、置き場所は画面の上で決めてから床の位置に直す（どの端末でも重ならない）。
+- 出題は、組み立てる形（fit・turn）と考える形（same・count・view）を、かわるがわる出す。
 
 共通の部品: `Key`（つみきのボタン）、`NumberKeys`（数をえらぶ）、`DragBoard`（はこんではめる）、`Glyph`（書き順の線で描く文字）。
 

@@ -19,7 +19,7 @@ export function NumberKeys({ choices, answer, hint, locked, show, onPick }: {
       {choices.map((n, i) => (
         <Key key={n} ok={n === answer} locked={locked || !show} glow={hint >= 2} color={COLORS[i]} label={String(n)} className="key-num" onPick={(ok, at) => onPick(n, ok, at)}>
           <Num n={n} />
-          <span className="dots" style={{ '--cols': n > 6 ? 5 : n > 3 ? 3 : Math.max(1, n) } as CSSProperties} aria-hidden>{Array.from({ length: n }, (_, k) => <i key={k} />)}</span>
+          <span className={`dots${n > 10 ? ' many' : ''}`} style={{ '--cols': n > 6 ? 5 : n > 3 ? 3 : Math.max(1, n) } as CSSProperties} aria-hidden>{Array.from({ length: n }, (_, k) => <i key={k} />)}</span>
         </Key>
       ))}
     </div>
