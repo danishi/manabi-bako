@@ -1,41 +1,34 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { audio } from '../../audio/engine';
-import { confusable, kanjiPool } from '../../data/kanji';
-import { pickItem } from '../../sim/learn';
-import { shuffle } from '../../sim/rng';
+import { freshQuestion } from '../../state/fresh';
 import { useProgress } from '../../state/progress';
-import { Glyph } from '../../ui/Glyph';
+import { GlyphText } from '../../ui/GlyphText';
+import { Icon } from '../../ui/Icon';
 import { Key } from '../../ui/Key';
 import * as lines from './lines';
+import { kanjiTags, makeKanjiQuestion } from './question';
 import type { TurnProps } from '../types';
 
-const recent: string[] = [];
-
-/** 絵と漢字をむすびつける。せいかいすると、絵が漢字に「へんしん」する */
+/** 絵・読み・漢字をむすびつける。せいかいすると、絵が漢字に「へんしん」する。出題の形は `question.ts` */
 export default function Game({ level, turn, hint, locked, api }: TurnProps) {
-  const [q] = useState(() => {
-    const pool = kanjiPool(level);
-    const target = pickItem(pool, (k) => k.char, useProgress.getState().items, recent);
-    recent.push(target.char);
-    if (recent.length > 3) recent.shift();
-    const others = shuffle(pool.filter((k) => k.char !== target.char && !confusable(k, target))).slice(0, level <= 2 ? 2 : 3);
-    // 漢字をえらぶ問題と、絵をえらぶ問題を交互に
-    return { target, choices: shuffle([target, ...others]), toPic: turn % 2 === 1 };
-  });
-  const ask = () => api.ask(q.toPic ? lines.askPic(q.target) : lines.askChar(q.target));
+  const [q] = useState(() => freshQuestion('kanji', () => makeKanjiQuestion(level, turn, useProgress.getState().items), kanjiTags));
+  const ask = () => api.ask(lines.ask(q));
   useEffect(() => {
     ask();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // 漢字を見せて答えさせる形では、答えるまで読みを出さない
+  const showsChar = q.mode === 'pic' || q.mode === 'yomi';
 
   return (
-    <div className="kanji">
-      <button className={`morph${locked ? ' is-kanji' : ''}${q.toPic ? ' to-pic' : ''}`} aria-label={q.target.yomi} onPointerDown={() => { audio.tap(); ask(); }}>
+    <div className="kanji" data-mode={q.mode}>
+      <button className={`morph${locked ? ' is-kanji' : ''}${showsChar ? ' to-pic' : ''}${q.mode === 'ear' ? ' by-ear' : ''}`} aria-label="もういちど きく" onPointerDown={() => { audio.tap(); ask(); }}>
         <span className="morph-pic">{q.target.pic}</span>
-        <span className="morph-char"><Glyph key={String(locked)} char={q.target.char} width={8} draw={locked} /></span>
-        <span className="morph-yomi">{q.target.yomi}</span>
+        {q.mode === 'ear' ? <span className="morph-ear"><Icon name="speaker" /></span> : null}
+        <span className="morph-char"><GlyphText key={String(locked)} text={q.target.char} width={8} draw={locked} /></span>
+        {locked || q.mode === 'char' ? <span className="morph-yomi">{q.target.yomi}</span> : null}
       </button>
-      <div className={`keys n${q.choices.length}`}>
+      <div className={`keys n${q.choices.length}${q.mode === 'yomi' ? ' keys-yomi' : ''}`}>
         {q.choices.map((k) => (
           <Key
             key={k.char}
@@ -45,7 +38,7 @@ export default function Game({ level, turn, hint, locked, api }: TurnProps) {
             label={k.yomi}
             onPick={(ok, at) => (ok ? api.correct({ ...at, key: k.char, say: lines.yes(k) }) : api.miss({ say: lines.itIs(k) }))}
           >
-            {q.toPic ? <span className="key-pic">{k.pic}</span> : <Glyph char={k.char} width={7.5} />}
+            {q.mode === 'pic' ? <span className="key-pic">{k.pic}</span> : q.mode === 'yomi' ? <span className="key-yomi" style={{ '--len': k.yomi.length } as CSSProperties}>{k.yomi}</span> : <GlyphText text={k.char} width={7.5} />}
           </Key>
         ))}
       </div>

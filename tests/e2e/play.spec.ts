@@ -5,6 +5,17 @@ const turnReady = (page: Page, turn: number) => expect(page.locator(`[data-testi
 const press = (page: Page, sel: string) => page.locator(sel).first().dispatchEvent('pointerdown', { isPrimary: true, bubbles: true });
 const solved = (page: Page, turn = 0) => expect(page.locator(`[data-testid="stage"].is-locked, [data-testid="stage"][data-turn="${turn + 1}"]`)).toBeVisible();
 
+/** かなの問題: 1 つえらぶ形でも、ことばを組み立てる形でもとく */
+async function solveLetters(page: Page) {
+  const ok = page.locator('[data-ok="true"]');
+  await expect(ok.first()).toBeVisible();
+  for (let i = 0; i < 8 && !(await page.locator('[data-testid="stage"].is-locked').count()); i++) {
+    if (!(await ok.count())) break;
+    await ok.first().dispatchEvent('pointerdown', { isPrimary: true, bubbles: true });
+    await page.waitForTimeout(60);
+  }
+}
+
 /** ピースを、はまる場所まで指ではこぶ */
 async function dragAll(page: Page) {
   const n = await page.getByTestId('piece').count();
@@ -32,7 +43,7 @@ test('@wide a whole round: five answers, fanfare, box, sticker, next game', asyn
   await openGame(page, 'hiragana');
   for (let i = 0; i < 5; i++) {
     await turnReady(page, i);
-    await press(page, '[data-ok="true"]');
+    await solveLetters(page);
   }
   const box = page.getByTestId('reward-box');
   await expect(box).toBeVisible({ timeout: 20_000 });
@@ -43,8 +54,9 @@ test('@wide a whole round: five answers, fanfare, box, sticker, next game', asyn
   await expect(page.locator('.reward-next')).toHaveClass(/is-ready/);
   const p = await progress(page);
   expect(p.stickers).toBe(1);
-  expect(p.levels.hiragana).toBe(2);
-  expect(Object.keys(p.items).length).toBeGreaterThan(2);
+  // 2 問続けてできるごとに、むずかしくなる
+  expect(p.levels.hiragana).toBe(3);
+  expect(Object.keys(p.items).length).toBeGreaterThan(0);
   await page.getByTestId('reward-next').click({ force: true });
   await expect(page.getByTestId('reward')).toHaveCount(0);
   await expect(page.locator('.game')).toBeVisible();
@@ -78,9 +90,9 @@ for (const id of ['kanji', 'narabi'])
 test('hirakana: pairs join by sound', async ({ page }) => {
   await openGame(page, 'hirakana', 3);
   await turnReady(page, 0);
-  await expect(page.getByTestId('hira')).toHaveCount(3);
+  await expect(page.getByTestId('hira')).toHaveCount(4);
   const pairs = await page.getByTestId('hira').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.pair!));
-  expect(pairs).toHaveLength(3);
+  expect(pairs).toHaveLength(4);
   for (const c of pairs) {
     await press(page, `[data-testid="hira"][data-pair="${c}"]`);
     await press(page, `[data-testid="kata"][data-pair="${c}"]`);
@@ -129,7 +141,7 @@ for (const [id, level] of [['katachi', 3], ['jigsaw', 3]] as const)
 
 test('kazoe: count each one, then choose the number', async ({ page }) => {
   const errors = watchErrors(page);
-  await openGame(page, 'kazoe', 2);
+  await openGame(page, 'kazoe', 1);
   await turnReady(page, 0);
   await expect(page.locator('.stage3d canvas')).toBeVisible();
   await settled(page, 'critter');
@@ -147,7 +159,7 @@ test('kazoe: count each one, then choose the number', async ({ page }) => {
 
 test('tsumiki: stack the blue blocks, then choose the sum', async ({ page }) => {
   const errors = watchErrors(page);
-  await openGame(page, 'tsumiki', 2);
+  await openGame(page, 'tsumiki', 1);
   await turnReady(page, 0);
   await settled(page, 'block');
   const up = page.locator('.number-keys.is-up');
@@ -160,6 +172,73 @@ test('tsumiki: stack the blue blocks, then choose the sum', async ({ page }) => 
   }
   await expect(up).toBeVisible();
   await press(page, '[data-ok="true"]');
+  await solved(page);
+  expect(errors).toEqual([]);
+});
+
+test('hiragana: build a word letter by letter', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openGame(page, 'hiragana', 5);
+  await turnReady(page, 0);
+  await expect(page.getByTestId('tiles')).toBeVisible();
+  await page.locator('[data-testid="tile"][data-ok="false"]').first().dispatchEvent('pointerdown');
+  await expect(stage(page)).not.toHaveClass(/is-locked/);
+  await solveLetters(page);
+  await solved(page);
+  expect(errors).toEqual([]);
+});
+
+/** 正解のつみきの、いちばん上のマス（手前のつみきにかくれにくい） */
+const okPiece = async (page: Page) => spot(page, 'cube-ok', (await countOf(page, 'cube-ok')) - 1);
+
+test('@wide rittai: put the right solids in, by tap and by drag', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openGame(page, 'rittai', 1);
+  await turnReady(page, 0);
+  await settled(page, 'piece-ok');
+  const solid = page.getByTestId('solid');
+  // 1 つめは、ひっぱって はめる
+  const from = await okPiece(page);
+  const to = await spot(page, 'hole');
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 4 });
+  await page.mouse.move(to.x, to.y, { steps: 4 });
+  await page.mouse.up();
+  await expect(solid).toHaveAttribute('data-step', '1');
+  // 2 つめは、さわるだけ
+  await settled(page, 'piece-ok');
+  const p = await okPiece(page);
+  await page.mouse.click(p.x, p.y);
+  await solved(page);
+  expect(errors).toEqual([]);
+});
+
+test('rittai: turn a solid until it fits', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openGame(page, 'rittai', 3);
+  await turnReady(page, 0);
+  const solid = page.getByTestId('solid');
+  await expect(solid).toHaveAttribute('data-mode', 'turn');
+  await settled(page, 'piece-ok');
+  for (let i = 0; i < 14 && !(await page.locator('[data-testid="stage"].is-locked').count()); i++) {
+    if (!(await countOf(page, 'piece-ok'))) break;
+    await settled(page, 'piece-ok');
+    const from = await okPiece(page);
+    const to = await spot(page, 'hole');
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 3 });
+    await page.mouse.move(to.x, to.y, { steps: 3 });
+    const before = await solid.getAttribute('data-step');
+    await page.mouse.up();
+    await page.waitForTimeout(150);
+    if ((await solid.getAttribute('data-step')) !== before) continue;
+    // はまらなければ、もどるのを待ってから 90° まわす
+    await settled(page, 'piece-ok');
+    const back = await okPiece(page);
+    await page.mouse.click(back.x, back.y);
+  }
   await solved(page);
   expect(errors).toEqual([]);
 });

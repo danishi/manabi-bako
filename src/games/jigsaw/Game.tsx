@@ -1,25 +1,24 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import { shuffle, shuffleBag } from '../../sim/rng';
+import { pick, shuffle } from '../../sim/rng';
+import { freshQuestion } from '../../state/fresh';
 import { DragBoard, type DragItem } from '../../ui/DragBoard';
 import { useWide } from '../../ui/useWide';
 import * as lines from './lines';
 import type { TurnProps } from '../types';
-import { cut, outline } from './cut';
+import { cut, outline, STAGES } from './cut';
 import { PICTURES } from './pictures';
 
-const GRIDS: [number, number][] = [[2, 1], [2, 2], [3, 2], [3, 3]];
 const SIZE = 120;
-const nextPicture = shuffleBag(PICTURES);
 
 /** 絵をピースに分けて、もとにもどす。うすい下絵があるので、それに合わせればよい */
-export default function Game({ level, turn, hint, locked, api }: TurnProps) {
+export default function Game({ level, hint, locked, api }: TurnProps) {
   const uid = useId();
   const wide = useWide();
   const [q] = useState(() => {
-    // 1 問めは 1 段やさしく
-    const [cols, rows] = GRIDS[Math.max(0, Math.min(GRIDS.length - 1, level - (turn ? 0 : 1)))]!;
+    const { grid: [cols, rows], ghost } = STAGES[Math.max(1, Math.min(STAGES.length, level)) - 1]!;
+    const pic = freshQuestion('jigsaw', () => pick(PICTURES), (p) => [{ key: p.name, gap: PICTURES.length - 2 }]);
     const cells = cut(cols, rows);
-    return { pic: nextPicture(), cols, rows, cells, tray: shuffle(cells.map((_, i) => i)) };
+    return { pic, cols, rows, ghost, cells, tray: shuffle(cells.map((_, i) => i)) };
   });
   useEffect(() => {
     api.ask(lines.ask(q.pic));
@@ -32,12 +31,12 @@ export default function Game({ level, turn, hint, locked, api }: TurnProps) {
     const n = q.cells.length;
     const pad = 8;
     // トレイ: 縦長なら下に横ならび、横長なら右に
-    const per = wide ? (n <= 4 ? 2 : 3) : n <= 4 ? n : 3;
+    const per = wide ? (n <= 4 ? 2 : n <= 9 ? 3 : 4) : n <= 4 ? n : n <= 9 ? 3 : 4;
     const lines = Math.ceil(n / per);
     const span = SIZE + pad * 2;
-    const shrink = Math.min(1, wide ? (n <= 4 ? 0.72 : 0.8) : n <= 2 ? 0.78 : n <= 4 ? 0.44 : n <= 6 ? 0.8 : 0.72);
-    const stepX = wide ? (n <= 4 ? 56 : 42) : span / per;
-    const stepY = Math.max(ph * shrink + (n > 6 ? 8 : 12), 34);
+    const shrink = Math.min(1, wide ? (n <= 4 ? 0.72 : n <= 9 ? 0.8 : 0.84) : n <= 2 ? 0.78 : n <= 4 ? 0.44 : n <= 6 ? 0.8 : n <= 9 ? 0.72 : 0.78);
+    const stepX = wide ? (n <= 4 ? 56 : n <= 9 ? 42 : 34) : span / per;
+    const stepY = Math.max(ph * shrink + (n > 6 ? 8 : 12), n > 9 ? 30 : 34);
     const trayW = wide ? per * stepX + 4 : span;
     const trayH = wide ? span : lines * stepY + 8;
     const list: DragItem[] = q.cells.map((c, i) => {
@@ -73,7 +72,7 @@ export default function Game({ level, turn, hint, locked, api }: TurnProps) {
             {q.cells.map((c) => <clipPath key={c.id} id={`${uid}${c.id}`}><path d={outline(pw, ph, c.tabs)} /></clipPath>)}
           </defs>
           <rect x="2" y="2" width={SIZE + 12} height={SIZE + 12} rx="9" fill="#fff" />
-          <g transform="translate(8 8)" clipPath={`url(#${uid}all)`} opacity={locked ? 1 : 0.24} className="jig-base">{q.pic.art}</g>
+          <g transform="translate(8 8)" clipPath={`url(#${uid}all)`} opacity={locked ? 1 : q.ghost} className="jig-base">{q.pic.art}</g>
           {q.cells.map((c, i) => (
             <path key={c.id} d={outline(pw, ph, c.tabs)} transform={`translate(${items[i]!.to.x} ${items[i]!.to.y})`} className={`jig-slot${glow === c.id && !placed.has(c.id) && hint >= 1 ? ' is-glow' : ''}`} />
           ))}

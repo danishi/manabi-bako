@@ -1,4 +1,4 @@
-import { KANJI_MAX_LEVEL } from '../../data/kanji';
+import { KANJI_MAX_LEVEL } from './question';
 import { Glyph } from '../../ui/Glyph';
 import type { GameDef } from '../types';
 

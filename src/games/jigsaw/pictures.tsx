@@ -102,4 +102,58 @@ export const PICTURES: { name: string; accent: number; art: ReactNode }[] = [
       </>
     ),
   },
+  {
+    name: 'さかな',
+    accent: 0,
+    art: (
+      <>
+        <rect width="120" height="120" fill="#1d6fc4" /><path d="M0 0h120v16Q90 26 60 16T0 16z" fill="#7cc4ff" /><path d="M0 104q30-12 60-3t60-3v22H0z" fill="#ffd98a" />
+        <path d="M12 104q-8-16 2-30 8 14 2 30zM22 106q-4-12 6-22 4 12-2 22z" fill="#1f9d63" /><path d="M104 102q-6-20 4-36 8 18 2 36z" fill="#ff5c9a" />
+        <path d="M84 58 112 38q-6 20 0 40z" fill="#ffcf33" /><ellipse cx="58" cy="58" rx="36" ry="25" fill="#ff8f1f" /><path d="M50 34q10-16 26-8-2 8-8 12zM54 82q8 12 20 6-2-6-6-10z" fill="#ffcf33" />
+        <path d="M56 35q10 22 0 46h11q10-22 0-44zM76 41q6 18 0 34l8-6q4-11 0-22z" fill="#fff" /><circle cx="38" cy="52" r="7" fill="#fff" /><circle cx="36" cy="53" r="4" fill="#2a2140" /><path d="M26 66q8 6 14 1" stroke="#2a2140" strokeWidth="3" fill="none" strokeLinecap="round" />
+        <circle cx="16" cy="44" r="4" fill="none" stroke="#fff" strokeWidth="2" /><circle cx="10" cy="32" r="3" fill="none" stroke="#fff" strokeWidth="2" /><circle cx="90" cy="108" r="5" fill="#f0503c" />
+      </>
+    ),
+  },
+  {
+    name: 'ロボット',
+    accent: 1,
+    art: (
+      <>
+        <rect width="120" height="120" fill="#ffcf33" /><path d="M0 92h120v28H0z" fill="#7b4fd6" /><path d="M0 0h30v30H0z" fill="#ff8f1f" /><path d="M90 0h30v30H90z" fill="#1f9d63" />
+        <path d="M60 22V10" stroke="#2a2140" strokeWidth="4" /><circle cx="60" cy="9" r="6" fill="#f0503c" /><rect x="34" y="20" width="52" height="38" rx="9" fill="#5aa4f2" /><rect x="26" y="32" width="8" height="14" rx="3" fill="#2163b8" /><rect x="86" y="32" width="8" height="14" rx="3" fill="#2163b8" />
+        <circle cx="48" cy="36" r="7" fill="#fff" /><circle cx="72" cy="36" r="7" fill="#fff" /><circle cx="49" cy="37" r="3.5" fill="#2a2140" /><circle cx="71" cy="37" r="3.5" fill="#2a2140" /><rect x="48" y="47" width="24" height="6" rx="3" fill="#fff" /><path d="M54 47v6M60 47v6M66 47v6" stroke="#2a2140" strokeWidth="1.5" />
+        <rect x="30" y="61" width="60" height="38" rx="7" fill="#f0503c" /><circle cx="46" cy="76" r="6" fill="#ffcf33" /><rect x="58" y="70" width="24" height="12" rx="3" fill="#fff" /><path d="M61 78l4-5 4 4 4-6 6 7" stroke="#1f9d63" strokeWidth="2" fill="none" />
+        <path d="M30 66 12 78v12M90 66l18-12V42" stroke="#2163b8" strokeWidth="8" fill="none" strokeLinecap="round" strokeLinejoin="round" /><rect x="40" y="99" width="13" height="15" fill="#2163b8" /><rect x="67" y="99" width="13" height="15" fill="#2163b8" />
+      </>
+    ),
+  },
+  {
+    name: 'ゆきだるま',
+    accent: 3,
+    art: (
+      <>
+        <rect width="120" height="120" fill="#5b7fd1" /><path d="M0 92q30-12 60-4t60-4v36H0z" fill="#eef6ff" /><circle cx="100" cy="18" r="11" fill="#ffe89a" />
+        <path d="M14 94 2 94 12 78H5L16 62 27 78h-7l10 16z" fill="#1f9d63" /><path d="M108 90H94l10-14h-6l10-14 10 14h-5l9 14z" fill="#178a55" />
+        <circle cx="58" cy="82" r="27" fill="#fff" /><circle cx="58" cy="44" r="19" fill="#fff" /><path d="M42 28h32v5H42zM48 10h20v19H48z" fill="#2a2140" /><rect x="48" y="22" width="20" height="5" fill="#f0503c" />
+        <circle cx="51" cy="41" r="3" fill="#2a2140" /><circle cx="65" cy="41" r="3" fill="#2a2140" /><path d="M58 46l-14 5 14 1z" fill="#ff8f1f" /><path d="M42 58q16 9 32 0v8q-16 8-32 0z" fill="#f0503c" /><path d="M68 62h8v20h-8z" fill="#c93a28" />
+        <circle cx="58" cy="80" r="3" fill="#2a2140" /><circle cx="58" cy="92" r="3" fill="#2a2140" /><path d="M33 74 16 60M83 74l17-14" stroke="#7a4a28" strokeWidth="4" strokeLinecap="round" />
+        {[[12, 14], [30, 30], [84, 40], [22, 46], [80, 8], [112, 48], [38, 6]].map(([x, y]) => <circle key={`${x}`} cx={x} cy={y} r="2.6" fill="#fff" />)}
+      </>
+    ),
+  },
+  {
+    name: 'くるま',
+    accent: 0,
+    art: (
+      <>
+        <rect width="120" height="120" fill="#a9e3ff" /><circle cx="16" cy="18" r="10" fill="#ffcf33" /><rect x="70" y="18" width="20" height="52" fill="#ff9cc4" /><rect x="94" y="32" width="26" height="38" fill="#7b4fd6" /><rect x="0" y="40" width="22" height="30" fill="#ff8f1f" />
+        {[[75, 26], [75, 40], [100, 42], [108, 56], [5, 48], [13, 58]].map(([x, y]) => <rect key={`${x}${y}`} x={x} y={y} width="6" height="7" fill="#fff" />)}
+        <rect y="70" width="120" height="50" fill="#5d5873" /><path d="M4 104h20M40 104h20M76 104h20M108 104h12" stroke="#fff" strokeWidth="5" />
+        <path d="M34 64q4-24 26-24 24 0 30 24z" fill="#1f9d63" /><path d="M42 62q3-15 17-15v15zM64 47q14 0 19 15H64z" fill="#dff5ff" /><rect x="14" y="60" width="92" height="28" rx="12" fill="#2fb877" />
+        <circle cx="100" cy="72" r="5" fill="#ffcf33" /><rect x="14" y="70" width="8" height="8" rx="3" fill="#f0503c" /><path d="M62 62v24" stroke="#178a55" strokeWidth="2.5" /><rect x="66" y="68" width="9" height="3.5" rx="1.5" fill="#fff" />
+        <Wheel x={36} y={90} r={12} /><Wheel x={84} y={90} r={12} />
+      </>
+    ),
+  },
 ];

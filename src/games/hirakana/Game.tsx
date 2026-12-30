@@ -1,23 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { audio } from '../../audio/engine';
-import { kanaPool, toKata } from '../../data/kana';
+import { toKata } from '../../data/kana';
 import { spark } from '../../fx/particles';
-import { shuffle } from '../../sim/rng';
 import { FLAGS } from '../../state/flags';
+import { freshQuestion } from '../../state/fresh';
 import { Glyph } from '../../ui/Glyph';
 import { kanaLines } from '../_shared/lines';
 import * as lines from './lines';
+import { makePairs } from './pairs';
 import type { TurnProps } from '../types';
 
-const COLORS = ['#f0503c', '#2e7fe0', '#1f9d63', '#ff8f1f'];
+const COLORS = ['#f0503c', '#2e7fe0', '#1f9d63', '#ff8f1f', '#ff5c9a', '#00a7b5'];
 
 /** ひらがなとカタカナの、おなじ音どうしをくっつける */
 export default function Game({ level, hint, locked, api }: TurnProps) {
-  const [q] = useState(() => {
-    // へ と ヘ は形が同じなので出さない
-    const set = shuffle(kanaPool('hira', level).filter((c) => c !== 'へ')).slice(0, level <= 2 ? 2 : level <= 5 ? 3 : 4);
-    return { hira: set, kata: shuffle(set) };
-  });
+  const [q] = useState(() => freshQuestion('hirakana', () => makePairs(level), (p) => p.hira.map((c) => ({ key: c, gap: 3 }))));
   const [sel, setSel] = useState<string | null>(null);
   const [done, setDone] = useState<string[]>([]);
   const [bad, setBad] = useState('');
@@ -81,7 +78,7 @@ export default function Game({ level, hint, locked, api }: TurnProps) {
   };
 
   return (
-    <div className="pairs">
+    <div className={`pairs p${q.hira.length}`}>
       <div className="pair-row">{q.hira.map((c) => card(c, false))}</div>
       <div className="pair-mid" aria-hidden>♪</div>
       <div className="pair-row">{q.kata.map((c) => card(c, true))}</div>

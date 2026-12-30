@@ -3,7 +3,7 @@ import type { Rng } from './rng';
 /**
  * 出題のしかた（純ロジック）。
  * - 文字や漢字ごとに「おぼえぐあい」（0〜5）を持ち、低いものほどよく出す。おぼえたものも、ときどき出す。
- * - むずかしさは遊びごとのレベル。1 ラウンドがよくできたら 1 つ上げ、つまずいたら 1 つ下げる（画面には出さない）。
+ * - むずかしさは遊びごとのレベル。1 問ごとに上げ下げする（画面には出さない）。
  */
 export interface ItemStat {
   /** おぼえぐあい 0〜5 */
@@ -37,9 +37,27 @@ export function learned(stat: ItemStat | undefined, ok: boolean): ItemStat {
   return { s: Math.max(0, Math.min(5, s + (ok ? 1 : -1))), n: (stat?.n ?? 0) + 1 };
 }
 
-export function nextLevel(level: number, clean: number, total: number, max: number): number {
-  const rate = total ? clean / total : 0;
-  if (rate >= 0.8) return Math.min(max, level + 1);
-  if (rate <= 0.3) return Math.max(1, level - 1);
-  return level;
+/** 続けてできた数（`streak`）と、いまのレベル */
+export interface Climb {
+  level: number;
+  streak: number;
+}
+
+/**
+ * 1 問ごとにむずかしさを合わせる。まちがえずに 2 問続けてできたら 1 つ上がり、2 回以上まちがえたら 1 つ下がる。
+ * ラウンドのおわりを待たないので、かんたんすぎる問題が続かない。
+ */
+export function climb(now: Climb, clean: boolean, misses: number, min: number, max: number): Climb {
+  if (misses >= 2) return { level: Math.max(min, now.level - 1), streak: 0 };
+  if (!clean) return { ...now, streak: 0 };
+  if (now.streak + 1 < 2) return { ...now, streak: now.streak + 1 };
+  return { level: Math.min(max, now.level + 1), streak: 0 };
+}
+
+export type Challenge = 'easy' | 'auto' | 'hard';
+
+/** 設定の「むずかしさ」→ 使うレベルの範囲 */
+export function levelRange(max: number, challenge: Challenge): [min: number, max: number] {
+  const half = Math.ceil(max / 2);
+  return challenge === 'easy' ? [1, half] : challenge === 'hard' ? [half, max] : [1, max];
 }

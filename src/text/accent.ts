@@ -31,8 +31,11 @@ export function mark(kana: string, accent: number): string {
 /** 「〜の」につづく形。さいごの拍で下がることばは、「の」がつくと平らになる（やま＼が、やまの） */
 export const markNo = (kana: string, accent: number): string => `${mark(kana, accent > 1 && accent === moraeOf(kana).length ? 0 : accent)}の`;
 
-const NUMBERS: [string, number][] = [['ゼロ', 1], ['いち', 2], ['に', 1], ['さん', 0], ['よん', 1], ['ご', 1], ['ろく', 2], ['なな', 1], ['はち', 2], ['きゅう', 1], ['じゅう', 1], ['じゅういち', 4], ['じゅうに', 3]];
-/** 数の読み（0〜12） */
+const NUMBERS: [string, number][] = [['ゼロ', 1], ['いち', 2], ['に', 1], ['さん', 0], ['よん', 1], ['ご', 1], ['ろく', 2], ['なな', 1], ['はち', 2], ['きゅう', 1], ['じゅう', 1], ['じゅういち', 4], ['じゅうに', 3], ['じゅうさん', 1], ['じゅうよん', 3], ['じゅうご', 1], ['じゅうろく', 4], ['じゅうなな', 3], ['じゅうはち', 4], ['じゅうきゅう', 3], ['にじゅう', 1], ['にじゅういち', 5]];
+/** 「〜だけ」につづく形。さいごの拍で下がることばは平らになる（くま＼が、くまだけ） */
+export const markOnly = (kana: string, accent: number): string => `${mark(kana, accent > 1 && accent === moraeOf(kana).length ? 0 : accent)}だけ`;
+
+/** 数の読み（0〜21） */
 export const num = (n: number): string => mark(...NUMBERS[n]!);
 
 /** 印をとった文（読みの部品と、端末の音声合成に渡す） */

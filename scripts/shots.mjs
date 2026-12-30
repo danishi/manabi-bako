@@ -17,6 +17,28 @@ async function home(page) {
   await page.getByTestId('boot').click({ force: true });
   await page.getByTestId('home-screen').waitFor();
 }
+// id は「遊び:レベル:何問めか」とも書ける（例: hiragana:5:1）。出題の形を見くらべるとき用
+if (only.some((x) => x.includes(':'))) {
+  const jobs = [...only];
+  const run = async () => {
+    for (let j = jobs.shift(); j; j = jobs.shift()) {
+      const [id, level = '1', turn = '0'] = j.split(':');
+      const page = await ctx.newPage();
+      log(page);
+      await page.goto(`http://localhost:${process.env.PORT ?? 4174}/manabi-bako/?e2e&turn=${turn}`);
+      await page.getByTestId('boot').click({ force: true });
+      await page.getByTestId('home-screen').waitFor();
+      await page.evaluate(([g, l]) => window.__manabi.progress.setState({ levels: { [g]: l } }), [id, Number(level)]);
+      await page.getByTestId(`open-${id}`).click({ force: true });
+      await page.waitForTimeout(3200);
+      await page.screenshot({ path: `${out}/${id}-${level}-${turn}.png` });
+      await page.close();
+    }
+  };
+  await Promise.all(Array.from({ length: 5 }, run));
+  await browser.close();
+  process.exit(0);
+}
 if (!only.length || only.includes('reward')) {
   const page = await ctx.newPage();
   await home(page);

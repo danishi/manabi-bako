@@ -1,3 +1,4 @@
+import { NAZORI_MAX_LEVEL } from './question';
 import type { GameDef } from '../types';
 
 export default {
@@ -7,7 +8,7 @@ export default {
   view: '2d',
   order: 60,
   turns: 3,
-  maxLevel: 5,
+  maxLevel: NAZORI_MAX_LEVEL,
   song: 'moji',
   icon: (
     <svg viewBox="0 0 100 100">

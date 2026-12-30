@@ -11,19 +11,23 @@ describe('numberChoices', () => {
           expect(new Set(c).size).toBe(3);
           expect(c).toContain(n);
           expect(Math.min(...c)).toBeGreaterThanOrEqual(1);
-          expect(Math.max(...c)).toBeLessThanOrEqual(12);
+          expect(Math.max(...c)).toBeLessThanOrEqual(13);
         }
   });
 });
 
 describe('makeSum', () => {
-  it('is always right, never empty on either side, and stays in range', () => {
+  it('is always right, with single digits to add and nothing empty', () => {
     for (let level = 1; level <= SUM_MAX_LEVEL; level++)
-      for (let k = 0; k < 200; k++) {
+      for (let k = 0; k < 300; k++) {
         const s = makeSum(level, k);
-        expect(s.op === '+' ? s.a + s.b : s.a - s.b).toBe(s.answer);
-        expect(Math.min(s.a, s.b, s.answer)).toBeGreaterThanOrEqual(1);
-        expect(Math.max(s.a, s.answer)).toBeLessThanOrEqual(level >= 4 ? 10 : level === 1 ? 3 : 5);
+        expect(s.op === '-' ? s.a - s.b : s.a + s.b).toBe(s.c);
+        expect(s.answer).toBe(s.op === '?' ? s.b : s.c);
+        expect(Math.min(s.a, s.b, s.c)).toBeGreaterThanOrEqual(1);
+        expect(Math.max(s.a, s.c)).toBeLessThanOrEqual(18);
+        const c = numberChoices(s.answer, 4, 18);
+        expect(c.filter((n) => n === s.answer)).toHaveLength(1);
+        expect(new Set(c).size).toBe(4);
       }
   });
 });
@@ -32,9 +36,9 @@ describe('makeSequence', () => {
   it('grows, and never plays one pad three times in a row', () => {
     for (let k = 0; k < 200; k++) {
       const s = makeSequence(6, 3, 4);
-      expect(s.length).toBeLessThanOrEqual(6);
+      expect(s.length).toBe(8);
       expect(s.some((v, i) => v === s[i + 1] && v === s[i + 2])).toBe(false);
     }
-    expect(makeSequence(1, 0, 3)).toHaveLength(2);
+    expect(makeSequence(1, 0, 4)).toHaveLength(3);
   });
 });

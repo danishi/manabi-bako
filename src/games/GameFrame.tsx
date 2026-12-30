@@ -2,10 +2,13 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type
 import { audio } from '../audio/engine';
 import { celebrate } from '../fx/celebrate';
 import { fireworkAt } from '../fx/particles';
+import { climb, levelRange } from '../sim/learn';
 import { pick } from '../sim/rng';
 import { PRAISE } from '../screens/lines';
 import { RewardBox } from '../screens/RewardBox';
+import { FLAGS } from '../state/flags';
 import { useProgress } from '../state/progress';
+import { useSettings } from '../state/settings';
 import { useUi } from '../state/ui';
 import { speak, stopSpeaking } from '../text/speech';
 import { Icon } from '../ui/Icon';
@@ -19,14 +22,15 @@ const IDLE_MS = 9000;
 export function GameFrame({ def }: { def: GameDef }) {
   const Game = useMemo(() => lazy(def.load), [def]);
   const go = useUi((s) => s.go);
-  // ラウンドのとちゅうでむずかしさは変えない
-  const [level] = useState(() => Math.min(def.maxLevel, useProgress.getState().levels[def.id] ?? 1));
-  const [turn, setTurn] = useState(0);
+  const [min, max] = levelRange(def.maxLevel, useSettings.getState().challenge);
+  // 1 問ごとに合わせる。いま出ている問題のむずかしさは変えず、つぎの問題から使う
+  const [level, setLevel] = useState(() => Math.max(min, Math.min(max, useProgress.getState().levels[def.id] ?? 1)));
+  const [turn, setTurn] = useState(FLAGS.turn);
   const [locked, setLocked] = useState(false);
   const [hint, setHint] = useState(0);
   const [phase, setPhase] = useState<'play' | 'finale' | 'reward'>('play');
   const question = useRef<{ text: string; again?: () => void }>({ text: '' });
-  const run = useRef({ locked: false, misses: 0, hinted: false, clean: 0, combo: 0 });
+  const run = useRef({ locked: false, misses: 0, hinted: false, combo: 0, climb: { level, streak: 0 } });
   const timers = useRef<Set<number>>(new Set());
 
   const later = useCallback((ms: number, fn: () => void) => {
@@ -76,7 +80,7 @@ export function GameFrame({ def }: { def: GameDef }) {
     const times = audio.fanfare(audio.gridTime(4));
     times.forEach((t, i) => later((t - audio.now()) * 1000, () => fireworkAt(i, i === times.length - 1)));
     later((times.at(-1)! - audio.now()) * 1000 + 900, () => setPhase('reward'));
-    useProgress.getState().finishRound(def.id, run.current.clean, def.turns, def.maxLevel);
+    useProgress.getState().finishRound(def.id);
   }, [def, later]);
 
   const api = useMemo<TurnApi>(
@@ -100,7 +104,8 @@ export function GameFrame({ def }: { def: GameDef }) {
         r.locked = true;
         setLocked(true);
         const clean = r.misses === 0 && !r.hinted;
-        if (clean) r.clean++;
+        r.climb = climb(r.climb, clean, r.misses, min, max);
+        useProgress.getState().setLevel(def.id, r.climb.level);
         if (o?.key) useProgress.getState().learn(o.key, clean);
         r.combo++;
         audio.setEnergy(r.combo);
@@ -118,13 +123,14 @@ export function GameFrame({ def }: { def: GameDef }) {
           later((t - audio.now()) * 1000, () => {
             run.current = { ...run.current, locked: false, misses: 0, hinted: false };
             setHint(0);
+            setLevel(run.current.climb.level);
             setLocked(false);
             setTurn((n) => n + 1);
           });
         });
       },
     }),
-    [def, finale, later, turn],
+    [def, finale, later, turn, min, max],
   );
 
   const replay = () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { learned, nextLevel, pickItem, type Stats } from './learn';
+import { pickFresh } from './fresh';
+import { climb, learned, levelRange, pickItem, type Stats } from './learn';
 import { shuffleBag } from './rng';
 
 describe('pickItem', () => {
@@ -26,12 +27,34 @@ describe('progress', () => {
     expect(s.s).toBe(0);
     expect(s.n).toBe(21);
   });
-  it('moves the level by how the round went, within its range', () => {
-    expect(nextLevel(2, 5, 5, 4)).toBe(3);
-    expect(nextLevel(4, 5, 5, 4)).toBe(4);
-    expect(nextLevel(2, 3, 5, 4)).toBe(2);
-    expect(nextLevel(2, 1, 5, 4)).toBe(1);
-    expect(nextLevel(1, 0, 5, 4)).toBe(1);
+  it('climbs after two clean answers, and steps down only when stuck', () => {
+    let c = { level: 1, streak: 0 };
+    for (let i = 0; i < 4; i++) c = climb(c, true, 0, 1, 5);
+    expect(c.level).toBe(3);
+    expect(climb({ level: 3, streak: 1 }, false, 1, 1, 5)).toEqual({ level: 3, streak: 0 });
+    expect(climb({ level: 3, streak: 1 }, false, 2, 1, 5)).toEqual({ level: 2, streak: 0 });
+    expect(climb({ level: 1, streak: 0 }, false, 3, 1, 5).level).toBe(1);
+    expect(climb({ level: 5, streak: 1 }, true, 0, 1, 5).level).toBe(5);
+  });
+  it('keeps to the range chosen in the settings', () => {
+    expect(levelRange(8, 'easy')).toEqual([1, 4]);
+    expect(levelRange(8, 'auto')).toEqual([1, 8]);
+    expect(levelRange(8, 'hard')).toEqual([4, 8]);
+  });
+});
+
+describe('pickFresh', () => {
+  const tags = (n: number) => [{ key: String(n), gap: 5 }];
+  it('keeps the promised distance between equal questions', () => {
+    const recent: string[][] = [];
+    for (let i = 0; i < 300; i++) {
+      const q = pickFresh(() => Math.floor(Math.random() * 8), tags, recent);
+      expect(recent.slice(-5).flat()).not.toContain(String(q));
+      recent.push([String(q)]);
+    }
+  });
+  it('falls back to the one asked longest ago', () => {
+    expect(pickFresh(() => (Math.random() < 0.5 ? 1 : 2), tags, [['1'], ['2']])).toBe(1);
   });
 });
 

@@ -13,11 +13,21 @@ export const KANJI: Kanji[] = ([
   ['車', 'くるま', 0, '🚗'], ['犬', 'いぬ', 2, '🐶'], ['花', 'はな', 2, '🌼'], ['雨', 'あめ', 1, '🌧️'],
   ['虫', 'むし', 0, '🐛'], ['魚', 'さかな', 0, '🐟'], ['鳥', 'とり', 0, '🐦'], ['耳', 'みみ', 2, '👂'],
   ['足', 'あし', 2, '🦶'], ['竹', 'たけ', 0, '🎋'], ['貝', 'かい', 1, '🐚'], ['石', 'いし', 2, '🪨'],
+  ['星', 'ほし', 0, '⭐'], ['雪', 'ゆき', 2, '❄️'], ['馬', 'うま', 2, '🐴'], ['牛', 'うし', 0, '🐮'], ['雲', 'くも', 1, '☁️'],
+  ['本', 'ほん', 1, '📕'], ['米', 'こめ', 2, '🍚'], ['糸', 'いと', 1, '🧵'], ['肉', 'にく', 2, '🍖'], ['羊', 'ひつじ', 0, '🐑'],
+] as const).map(([char, yomi, accent, pic]) => ({ char, yomi, accent, pic }));
+
+/** 2 文字・3 文字の漢字のことば */
+export const COMPOUNDS: Kanji[] = ([
+  ['電車', 'でんしゃ', 0, '🚃'], ['花火', 'はなび', 1, '🎆'], ['火山', 'かざん', 1, '🌋'], ['風船', 'ふうせん', 0, '🎈'],
+  ['電話', 'でんわ', 0, '☎️'], ['時計', 'とけい', 0, '⏰'], ['地球', 'ちきゅう', 0, '🌏'], ['人形', 'にんぎょう', 0, '🎎'],
+  ['手紙', 'てがみ', 0, '✉️'], ['野球', 'やきゅう', 0, '⚾'], ['飛行機', 'ひこうき', 2, '✈️'], ['自転車', 'じてんしゃ', 2, '🚲'],
 ] as const).map(([char, yomi, accent, pic]) => ({ char, yomi, accent, pic }));
 
 /** 絵がまぎらわしい組（川の絵には山もかいてある など）。同じ問題にならべない */
-const LOOKALIKE = ['山川', '水雨'];
-export const confusable = (a: Kanji, b: Kanji) => a.yomi === b.yomi || LOOKALIKE.some((p) => p.includes(a.char) && p.includes(b.char));
+const LOOKALIKE_PICS = ['山川', '水雨', '雨雲', '雪雨', '雪雲'];
+export const confusable = (a: Kanji, b: Kanji) => a.yomi === b.yomi || LOOKALIKE_PICS.some((p) => p.includes(a.char) && p.includes(b.char));
 
-export const KANJI_MAX_LEVEL = 5;
-export const kanjiPool = (level: number) => KANJI.slice(0, [6, 10, 14, 18, 22][Math.min(5, Math.max(1, level)) - 1]);
+/** 形が似ている漢字。むずかしくなったら、選択肢にまぜる */
+const LOOKALIKE_SHAPES = ['木本米', '人火犬', '目貝耳', '日目口', '牛馬羊', '雪雲雨', '石口', '手牛', '川山', '竹虫糸', '鳥馬', '肉魚', '車雲'];
+export const alikeShapes = (k: Kanji, pool: readonly Kanji[]) => pool.filter((x) => x !== k && LOOKALIKE_SHAPES.some((g) => g.includes(k.char) && g.includes(x.char)));

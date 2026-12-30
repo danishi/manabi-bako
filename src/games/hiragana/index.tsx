@@ -1,4 +1,4 @@
-import { KANA_MAX_LEVEL } from '../../data/kana';
+import { KANA_MAX_LEVEL } from '../_shared/kanaQuestion';
 import { Glyph } from '../../ui/Glyph';
 import type { GameDef } from '../types';
 

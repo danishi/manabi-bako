@@ -1,8 +1,9 @@
 /** 出す順番（行ごと）。レベルが上がると行が増える */
-const ROWS = ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'やゆよらりるれろ', 'わをん', 'がぎぐげござじずぜぞ', 'だでどばびぶべぼ', 'ぱぴぷぺぽ'];
+const BASIC = ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'やゆよらりるれろ', 'わをん'];
+const DAKU = ['がぎぐげござじずぜぞ', 'だでどばびぶべぼ', 'ぱぴぷぺぽ'];
+const ROWS = [...BASIC, ...DAKU];
 
 export const HIRAGANA = ROWS.join('');
-export const KANA_MAX_LEVEL = ROWS.length;
 
 /**
  * 音だけでは区別できない文字（を＝お）は、聞きとりの問題に出さない。
@@ -14,10 +15,23 @@ export type Script = 'hira' | 'kata';
 
 export const toKata = (s: string) => s.replace(/[ぁ-ゖ]/g, (c) => String.fromCodePoint(c.codePointAt(0)! + 0x60));
 
+/** 1: な行まで、2・3: 清音ぜんぶ、4 から: 濁音・半濁音も */
 export function kanaPool(script: Script, level: number): string[] {
-  const list = [...ROWS.slice(0, Math.max(1, Math.min(ROWS.length, level + 1))).join('')].filter((c) => !SAME_SOUND.has(c));
+  const rows = level <= 1 ? BASIC.slice(0, 5) : level <= 3 ? BASIC : ROWS;
+  const list = [...rows.join('')].filter((c) => !SAME_SOUND.has(c));
   return script === 'kata' ? list.map(toKata) : list;
 }
 
-/** えらぶ数: 3 → 4 → 6 */
-export const choiceCount = (level: number) => (level <= 2 ? 3 : level <= 5 ? 4 : 6);
+/** 形の似ている文字 */
+const LOOKALIKE = {
+  hira: ['あおぬめ', 'いりこ', 'うつらふ', 'えんそ', 'かやせ', 'きさちま', 'くへし', 'けはほにた', 'すむみ', 'てそひ', 'とを', 'なたは', 'ねれわる', 'まほもよ', 'ろるそ', 'ゆやか'],
+  kata: ['アマヤム', 'イトノ', 'ウワフクラ', 'エユコヨ', 'オホネ', 'カヤセ', 'キモサ', 'ケクタ', 'シツンソノ', 'スヌネ', 'チテラ', 'ナメヌ', 'ニコミ', 'ハルレ', 'ヒセ', 'ルレリ', 'ロコヨ'],
+};
+/** ゛゜ をとった形（が・か、ば・ぱ・は を 似た文字とみなす） */
+const base = (c: string) => c.normalize('NFD')[0]!;
+
+export function lookalikes(script: Script, c: string, pool: readonly string[]): string[] {
+  const b = base(c);
+  const near = new Set(LOOKALIKE[script].filter((g) => g.includes(b)).join(''));
+  return pool.filter((x) => x !== c && (base(x) === b || near.has(base(x))));
+}

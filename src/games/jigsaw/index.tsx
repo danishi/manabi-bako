@@ -1,5 +1,5 @@
 import type { GameDef } from '../types';
-import { outline } from './cut';
+import { JIGSAW_MAX_LEVEL, outline } from './cut';
 
 export default {
   id: 'jigsaw',
@@ -8,7 +8,7 @@ export default {
   view: '2d',
   order: 70,
   turns: 3,
-  maxLevel: 4,
+  maxLevel: JIGSAW_MAX_LEVEL,
   song: 'puzzle',
   icon: (
     <svg viewBox="-50 -50 100 100">

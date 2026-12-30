@@ -1,3 +1,4 @@
+import { KATACHI_MAX_LEVEL } from './question';
 import type { GameDef } from '../types';
 import { ShapeBlock } from './shapes';
 
@@ -8,7 +9,7 @@ export default {
   view: '2d',
   order: 25,
   turns: 4,
-  maxLevel: 5,
+  maxLevel: KATACHI_MAX_LEVEL,
   song: 'puzzle',
   icon: (
     <svg viewBox="-42 -42 84 84">

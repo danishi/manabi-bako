@@ -5,8 +5,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 const KVG_REV = 'master';
 const HIRA = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ';
 const KATA = [...HIRA].map((c) => String.fromCodePoint(c.codePointAt(0) + 0x60)).join('');
-const KANJI = '山川月日木火水田口目手耳足人犬虫魚鳥花雨車石竹貝一二三上下大小中';
-const chars = [...new Set([...HIRA, ...KATA, ...KANJI, ...'0123456789'])];
+// 小さい字と のばす音（ことばを つづる問題で使う）
+const SMALL = 'っゃゅょッャュョー';
+const KANJI = '山川月日木火水田口目手耳足人犬虫魚鳥花雨車石竹貝一二三上下大小中空星雪馬牛雲本米糸肉羊電風船飛行機話時計地球自転形紙野';
+const chars = [...new Set([...HIRA, ...KATA, ...SMALL, ...KANJI, ...'0123456789'])];
 
 const out = {};
 const queue = [...chars];

@@ -46,3 +46,13 @@ export function outline(w: number, h: number, tabs: Cell['tabs']): string {
     'z'
   );
 }
+
+/** 分けかたと、下絵のこさ。むずかしくなると、下絵がうすくなって消える */
+export const STAGES: { grid: [number, number]; ghost: number }[] = [
+  { grid: [2, 2], ghost: 0.24 },
+  { grid: [3, 2], ghost: 0.18 },
+  { grid: [3, 3], ghost: 0.12 },
+  { grid: [4, 3], ghost: 0.08 },
+  { grid: [4, 4], ghost: 0 },
+];
+export const JIGSAW_MAX_LEVEL = STAGES.length;

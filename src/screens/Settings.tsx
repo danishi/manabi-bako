@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { audio } from '../audio/engine';
+import type { Challenge } from '../sim/learn';
 import { useProgress } from '../state/progress';
 import { useSettings } from '../state/settings';
 import { useUi } from '../state/ui';
@@ -20,13 +21,21 @@ export function Settings() {
         <label>効果音<input type="range" min="0" max="1" step="0.05" value={s.sfxVolume} onChange={(e) => { s.set({ sfxVolume: Number(e.target.value) }); audio.tap(); }} /></label>
         <label>読み上げ<input type="checkbox" checked={s.speech} onChange={(e) => s.set({ speech: e.target.checked })} /></label>
         <label>
+          むずかしさ
+          <select value={s.challenge} onChange={(e) => s.set({ challenge: e.target.value as Challenge })}>
+            <option value="easy">やさしめ</option>
+            <option value="auto">自動（おすすめ）</option>
+            <option value="hard">むずかしめ</option>
+          </select>
+        </label>
+        <label>
           休憩のおすすめ
           <select value={s.breakMinutes} onChange={(e) => s.set({ breakMinutes: Number(e.target.value) })}>
             {[10, 15, 20, 30].map((m) => <option key={m} value={m}>{m}分ごと</option>)}
             <option value={0}>しない</option>
           </select>
         </label>
-        <p className="settings-note">これまでに{progress.rounds}回あそび、{known}文字をおぼえました。むずかしさは、できぐあいに合わせて自動で変わります。</p>
+        <p className="settings-note">これまでに{progress.rounds}回あそび、{known}文字をおぼえました。むずかしさは、2問続けてできると上がり、つまずくと下がります。</p>
         <p className="settings-note">音が出ないときは、端末のマナーモードを解除してください。記録はこの端末の中だけに保存し、外部には送りません。</p>
         {confirm ? (
           <div className="settings-reset">

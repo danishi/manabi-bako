@@ -5,6 +5,7 @@ import { audio } from '../../audio/engine';
 import { spark } from '../../fx/particles';
 import { makeSequence } from '../../sim/math';
 import { Face, Spring, mat, useFitCamera } from '../../three/kit';
+import { freshQuestion } from '../../state/fresh';
 import { useScene3D } from '../../three/tunnel';
 import { LISTEN, YOUR_TURN } from './lines';
 import type { TurnProps } from '../types';
@@ -18,8 +19,8 @@ const PADS = [
 
 /** ぷよたちが拍に合わせて歌った順番を、まねしてたたく。早さは自由（順番だけ合えばよい） */
 export default function Game({ level, turn, hint, locked, api }: TurnProps) {
-  const [seq] = useState(() => makeSequence(level, turn, level <= 1 ? 3 : 4));
-  const pads = level <= 1 ? 3 : 4;
+  const [seq] = useState(() => freshQuestion('manekko', () => makeSequence(level, turn, 4), (s) => [{ key: s.join(''), gap: 40 }]));
+  const pads = 4;
   const [mode, setMode] = useState<'listen' | 'you'>('listen');
   const [at, setAt] = useState(0);
   const state = useRef({ mode: 'listen' as 'listen' | 'you', at: 0 });
@@ -33,7 +34,8 @@ export default function Game({ level, turn, hint, locked, api }: TurnProps) {
     setMode('listen');
     setAt(0);
     const t0 = audio.gridTime(8) + audio.step16 * 4;
-    const step = audio.step16 * 4;
+    // むずかしくなると、お手本が倍の速さになる
+    const step = audio.step16 * (level >= 4 ? 2 : 4);
     cancels.current = [
       ...seq.map((p, i) => {
         audio.scale(PADS[p]!.tone, 'lead', t0 + i * step, 0.4);

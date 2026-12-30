@@ -241,3 +241,38 @@ svg { display: block; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }
 }
+
+/* ---- ふえた出題の形 ---- */
+.balloons.n5 { --s: min(27vw, 18vh, 160px); max-width: calc(var(--s) * 3 + 12vmin); }
+.kana-spell .pic { font-size: min(30vw, 18vh); }
+.spell-slots { display: flex; gap: 1.6vmin; justify-content: center; margin-top: 6px; }
+.spell-slots span { --w: min(15vw, 10vh, 90px); width: var(--w); height: var(--w); border-radius: 22%; border: 4px dashed rgba(255, 255, 255, .75); padding: 1.4vmin; display: grid; place-items: center; }
+.spell-slots .now { border-color: var(--yellow); transform: scale(calc(1 + var(--beat) * .08)); }
+.spell-slots .on { background: #fff; border-style: solid; border-color: #fff; color: var(--ink); animation: pop-in .3s cubic-bezier(.3, 2, .5, 1); }
+.tiles { --s: min(20vw, 13vh, 120px); display: flex; flex-wrap: wrap; justify-content: center; gap: 2.6vmin; max-width: calc(var(--s) * 4 + 10vmin); }
+.tile { width: var(--s); aspect-ratio: 1; border-radius: 24%; color: #fff; padding: calc(var(--s) * .13); box-shadow: inset 0 0 0 5px rgba(255, 255, 255, .9), 0 6px 0 rgba(42, 33, 64, .3); animation: pop-in .4s cubic-bezier(.3, 1.7, .5, 1) backwards; transition: transform .15s, opacity .15s; }
+.tile.is-used { opacity: 0; transform: scale(.3); pointer-events: none; } .tile.is-bad { animation: nono .4s; }
+.read-card { display: flex; justify-content: center; gap: 1vmin; background: #fff; border-radius: 28px; padding: 3.4vmin; box-shadow: 0 8px 0 rgba(42, 33, 64, .25); max-width: 94vw; animation: pop-in .4s cubic-bezier(.3, 1.6, .5, 1); }
+.read-card .glyph { width: min(21vw, 14vh, 130px); height: auto; aspect-ratio: 1; min-width: 0; flex: 0 1 auto; }
+.pairs.p5 .pair-row, .pairs.p6 .pair-row { flex-wrap: wrap; max-width: calc(min(21vw, 14vh, 150px) * 3 + 8vmin); } .pairs.p5 .card, .pairs.p6 .card { width: min(21vw, 14vh, 150px); padding: 1.8vmin; } .pairs.p5 .pair-mid, .pairs.p6 .pair-mid { font-size: 8vmin; }
+.pairs.p4 .card { width: min(21vw, 23vh, 180px); }
+.glyph-text { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; } .glyph-text .glyph { flex: 0 1 calc(100% / var(--len) + 3%); min-width: 0; height: auto; aspect-ratio: 1; }
+.morph-ear { color: var(--green); } .morph-ear .icon { width: 56%; height: 56%; } .morph.by-ear .morph-pic { opacity: 0; } .morph.by-ear.is-kanji .morph-ear { opacity: 0; } .morph.by-ear.is-kanji .morph-pic { opacity: .2; }
+.key-yomi { font-size: min(calc(var(--s) * .29), calc(var(--s) * 1.12 / var(--len))); line-height: 1.1; white-space: nowrap; } .keys-yomi .key { width: calc(var(--s) * 1.35); aspect-ratio: 1.7; } .keys-yomi.n4, .keys-yomi.n6 { max-width: calc(var(--s) * 2.7 + 8vmin); }
+.keys.n6 { --s: min(27vw, 15vh, 150px); max-width: calc(var(--s) * 3 + 10vmin); }
+.nazori-word { position: absolute; left: 14px; bottom: 14px; display: flex; gap: 8px; } .nazori-word span { width: min(13vw, 9vh); aspect-ratio: 1; border-radius: 22%; background: rgba(255, 255, 255, .35); color: transparent; padding: 1.3vmin; } .nazori-word .now { background: var(--yellow); color: var(--ink); } .nazori-word .on { background: #fff; color: var(--green); }
+.compare-mark { font-size: min(8vw, 5vh, 44px); line-height: 1.6; background: #fff; border-radius: 99px; padding: 0 .8em; box-shadow: 0 5px 0 rgba(42, 33, 64, .2); transform: scale(calc(1 + var(--beat) * .08)); }
+.piece-turn { transition: transform .28s cubic-bezier(.3, 1.5, .5, 1); }
+.car-num { width: 78%; height: 78%; color: var(--ink); display: grid; place-items: center; } .car-next .car-num { color: var(--purple); }
+.number-keys { --s: min(20.5vw, 17vh, 150px); gap: 2.6vmin; }
+@media (orientation: landscape) {
+  .balloons.n5 { --s: min(15vw, 30vh, 190px); } .tiles { --s: min(12vw, 24vh, 140px); } .spell-slots span { --w: min(9vw, 16vh, 100px); } .kana-spell .pic { font-size: min(20vw, 34vh); }
+  .read-card { max-width: 46vw; } .read-card .glyph { width: min(11vw, 24vh, 140px); }
+  .pairs.p5 .pair-row, .pairs.p6 .pair-row { flex-wrap: nowrap; max-width: none; } .pairs.p5 .card, .pairs.p6 .card { width: min(14vw, 27vh, 180px); }
+  .keys.n6 { --s: min(14vw, 28vh, 170px); } .number-keys { --s: min(13vw, 21vh, 145px); }
+}
+.solid-dots { display: flex; gap: 10px; padding-top: 4px; } .solid-dots i { width: 24px; height: 24px; border-radius: 7px; background: rgba(42, 33, 64, .2); } .solid-dots i.on { background: var(--orange); animation: pop-in .3s cubic-bezier(.3, 2, .5, 1); }
+/* さいごの 1 マスだけが次の段にあふれたら、段いっぱいに広げる */
+@media (orientation: portrait) { .cell:last-child:nth-child(3n + 1) { grid-column: 1 / -1; } }
+@media (orientation: landscape) and (min-height: 461px) { .cell:last-child:nth-child(4n + 1) { grid-column: 1 / -1; } }
+@media (orientation: landscape) and (max-height: 460px) { .cell:last-child:nth-child(6n + 1) { grid-column: 1 / -1; } }

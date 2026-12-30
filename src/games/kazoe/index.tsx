@@ -1,4 +1,5 @@
 import { Num } from '../../ui/Glyph';
+import { KAZOE_MAX_LEVEL } from './question';
 import type { GameDef } from '../types';
 
 export default {
@@ -8,7 +9,7 @@ export default {
   view: '3d',
   order: 20,
   turns: 5,
-  maxLevel: 4,
+  maxLevel: KAZOE_MAX_LEVEL,
   song: 'kazu',
   icon: (
     <span className="pic-count">

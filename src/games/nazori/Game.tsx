@@ -1,26 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { audio } from '../../audio/engine';
-import { KANJI } from '../../data/kanji';
 import { STROKES } from '../../data/strokes';
-import { wordsFor } from '../../data/words';
 import { spark } from '../../fx/particles';
-import { pickItem } from '../../sim/learn';
 import { advance, dist, strokeDone, TOLERANCE, type Pt } from '../../sim/trace';
+import { freshQuestion } from '../../state/fresh';
 import { useProgress } from '../../state/progress';
+import { Glyph } from '../../ui/Glyph';
 import * as lines from './lines';
+import { makeTrace, traceTags } from './question';
 import type { TurnProps } from '../types';
-
-/** 画数が少なく、まっすぐなものから順に */
-const SETS = [
-  [...'しつくへのいこうりとってハノフニ一二三'].filter((c) => c !== 'っ'),
-  [...'けにたもかすさちらろエイトリロコ川山'],
-  [...'あおきせそなはひみよんアカサタナマ木口'],
-  [...'えぬねふほまむめやゆるれわテネホミモラ月日人'],
-  [...'火水目手犬花雨虫車石'],
-];
-export const NAZORI_MAX_LEVEL = SETS.length;
-
-const recent: string[] = [];
 
 function samplePath(d: string): Pt[] {
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -33,27 +21,42 @@ function samplePath(d: string): Pt[] {
   });
 }
 
-/** 書き順どおりに、星を指でひっぱってなぞる。進むほど音がドレミとのぼる */
+/** 書き順どおりに、星を指でひっぱってなぞる。むずかしくなると、ことばを 1 文字ずつ書く */
 export default function Game({ level, hint, locked, api }: TurnProps) {
-  const [char] = useState(() => {
-    const pool = SETS.slice(Math.max(0, level - 2), level).flat();
-    const c = pickItem(pool, (k) => `w:${k}`, useProgress.getState().items, recent);
-    recent.push(c);
-    if (recent.length > 4) recent.shift();
-    return c;
-  });
+  const [q] = useState(() => freshQuestion('nazori', () => makeTrace(level, useProgress.getState().items), traceTags));
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    api.ask(lines.ask(q));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const chars = [...q.text];
+  return (
+    <div className="nazori">
+      <Trace
+        key={n}
+        char={chars[n]!}
+        hint={hint}
+        locked={locked}
+        onDone={(at) => {
+          if (n + 1 === chars.length) return api.correct({ ...at, key: chars.length === 1 ? `w:${q.text}` : undefined, say: lines.yes(q) });
+          audio.snap();
+          spark(at.x, at.y);
+          window.setTimeout(() => setN(n + 1), 450);
+        }}
+      />
+      {chars.length > 1 ? <div className="nazori-word" aria-hidden>{chars.map((c, i) => <span key={i} className={i < n || locked ? 'on' : i === n ? 'now' : ''}><Glyph char={c} width={10} /></span>)}</div> : null}
+      {q.pic ? <div className="nazori-pic" aria-hidden>{q.pic}</div> : null}
+    </div>
+  );
+}
+
+function Trace({ char, hint, locked, onDone }: { char: string; hint: number; locked: boolean; onDone: (at: Pt) => void }) {
   const strokes = STROKES[char]!;
   const points = useMemo(() => strokes.map(samplePath), [strokes]);
   const [stroke, setStroke] = useState(0);
   const [at, setAt] = useState(0);
   const pos = useRef({ stroke: 0, at: 0, notes: 0, finger: null as number | null });
   const svg = useRef<SVGSVGElement>(null);
-  const word = wordsFor(char)[0] ?? KANJI.find((k) => k.char === char);
-
-  useEffect(() => {
-    api.ask(lines.ask(char));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const toLocal = (e: PointerEvent): Pt => {
     const m = svg.current!.getScreenCTM()!.inverse();
@@ -87,7 +90,7 @@ export default function Game({ level, hint, locked, api }: TurnProps) {
     if (s.stroke < points.length) {
       audio.snap();
       spark(end.x, end.y);
-    } else api.correct({ x: end.x, y: end.y, key: `w:${char}`, say: lines.yes(char) });
+    } else onDone({ x: end.x, y: end.y });
   };
 
   const release = (e: PointerEvent) => {
@@ -99,11 +102,10 @@ export default function Game({ level, hint, locked, api }: TurnProps) {
   const guide = line ? `M${line.map((p) => `${p.x} ${p.y}`).join('L')}` : '';
 
   return (
-    <div className="nazori">
       <svg
         ref={svg}
         viewBox="0 0 109 109"
-        className={`nazori-board${locked ? ' is-done' : ''}`}
+        className={`nazori-board${stroke >= strokes.length ? ' is-done' : ''}`}
         data-testid="nazori"
         data-char={char}
         onPointerDown={(e) => {
@@ -138,7 +140,5 @@ export default function Game({ level, hint, locked, api }: TurnProps) {
           </>
         ) : null}
       </svg>
-      {word ? <div className="nazori-pic" aria-hidden>{word.pic}</div> : null}
-    </div>
   );
 }
