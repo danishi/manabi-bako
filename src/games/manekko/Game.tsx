@@ -6,6 +6,7 @@ import { spark } from '../../fx/particles';
 import { makeSequence } from '../../sim/math';
 import { Face, Spring, mat, useFitCamera } from '../../three/kit';
 import { useScene3D } from '../../three/tunnel';
+import { LISTEN, YOUR_TURN } from './lines';
 import type { TurnProps } from '../types';
 
 const PADS = [
@@ -41,14 +42,14 @@ export default function Game({ level, turn, hint, locked, api }: TurnProps) {
       audio.at(t0 + seq.length * step, () => {
         state.current.mode = 'you';
         setMode('you');
-        api.ask('まねっこ してね！', demo);
+        api.ask(YOUR_TURN, demo);
       }),
     ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seq]);
 
   useEffect(() => {
-    if (turn === 0) api.ask('よーく きいてね');
+    if (turn === 0) api.ask(LISTEN);
     demo();
     return () => cancels.current.forEach((c) => c());
     // eslint-disable-next-line react-hooks/exhaustive-deps

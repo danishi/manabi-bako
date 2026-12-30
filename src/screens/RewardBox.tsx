@@ -12,6 +12,7 @@ import { speak } from '../text/speech';
 import { Hako } from '../ui/Hako';
 import { Icon } from '../ui/Icon';
 import { Rest } from './Rest';
+import { LINES } from './lines';
 
 const TAPS = 3;
 
@@ -24,7 +25,7 @@ export function RewardBox({ def }: { def: GameDef }) {
   const { go, play } = useUi.getState();
   const next = suggestNext(def, useProgress((s) => s.played));
 
-  useEffect(() => speak('ハコちゃんを とんとん してね！'), []);
+  useEffect(() => speak(LINES.knock), []);
 
   const knock = (el: HTMLElement) => {
     if (got) return;
@@ -41,7 +42,7 @@ export function RewardBox({ def }: { def: GameDef }) {
     p.giveSticker();
     setGot(s);
     celebrate(x, y - r.height * 0.3, 6);
-    window.setTimeout(() => speak(s.shiny ? 'きらきらシール！' : 'あたらしい シール！'), 500);
+    window.setTimeout(() => speak(s.shiny ? LINES.shiny : LINES.sticker), 500);
     // 連打のいきおいで、つぎの画面へ進まないようにする
     window.setTimeout(() => setReady(true), 1500);
   };

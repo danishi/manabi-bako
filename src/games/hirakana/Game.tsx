@@ -5,6 +5,8 @@ import { spark } from '../../fx/particles';
 import { shuffle } from '../../sim/rng';
 import { FLAGS } from '../../state/flags';
 import { Glyph } from '../../ui/Glyph';
+import { kanaLines } from '../_shared/lines';
+import * as lines from './lines';
 import type { TurnProps } from '../types';
 
 const COLORS = ['#f0503c', '#2e7fe0', '#1f9d63', '#ff8f1f'];
@@ -22,7 +24,7 @@ export default function Game({ level, hint, locked, api }: TurnProps) {
   const lock = useRef(false);
 
   useEffect(() => {
-    api.ask('おなじ おとの なかまは どれ？');
+    api.ask(lines.ASK);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -35,12 +37,12 @@ export default function Game({ level, hint, locked, api }: TurnProps) {
     const selKata = sel ? sel !== toHira(sel) : false;
     if (!sel || selKata === kata) {
       setSel(id);
-      api.ask(`「${c}」と おなじ おとは どれ？`);
+      api.ask(lines.askPair(c));
       return;
     }
     if (toHira(other!) !== c) {
       setBad(id);
-      api.miss({ say: `それは 「${c}」` });
+      api.miss({ say: kanaLines.itIs(c) });
       return;
     }
     const r = el.getBoundingClientRect();
@@ -50,11 +52,11 @@ export default function Game({ level, hint, locked, api }: TurnProps) {
     setSel(null);
     if (next.length === q.hira.length) {
       lock.current = true;
-      api.correct({ ...at, say: 'ぜんぶ なかよし！' });
+      api.correct({ ...at, say: lines.DONE });
     } else {
       audio.snap();
       spark(at.x, at.y);
-      api.ask(`「${c}」！`);
+      api.ask(lines.joined(c));
     }
   };
 

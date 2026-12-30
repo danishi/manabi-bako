@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { audio } from '../../audio/engine';
 import { shuffle } from '../../sim/rng';
 import { Key } from '../../ui/Key';
+import { ASK } from './lines';
 import type { TurnProps } from '../types';
 import { makePattern } from './pattern';
 
@@ -30,7 +31,7 @@ export default function Game({ level, hint, locked, api }: TurnProps) {
 
   useEffect(() => {
     const again = () => {
-      api.ask('つぎは なにが くるかな？', again);
+      api.ask(ASK, again);
       play();
     };
     again();

@@ -7,6 +7,7 @@ import { Num } from '../../ui/Glyph';
 import { Face, Springy, mat, roundedBox, useFitCamera } from '../../three/kit';
 import { useScene3D } from '../../three/tunnel';
 import { NumberKeys } from '../_shared/NumberKeys';
+import * as lines from './lines';
 import type { TurnProps } from '../types';
 
 const A = '#f0503c';
@@ -28,7 +29,7 @@ export default function Game({ level, turn, hint, locked, api }: TurnProps) {
   const ready = moved === q.b;
 
   useEffect(() => {
-    api.ask(q.op === '+' ? `${q.a} と ${q.b}。 あおい つみきを のせてね！` : `${q.a} から ${q.b} とると？ うえから とばしてね！`);
+    api.ask(lines.ask(q));
     return () => window.clearTimeout(timer.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -41,7 +42,7 @@ export default function Game({ level, turn, hint, locked, api }: TurnProps) {
     audio.scale(q.op === '+' ? q.a + m.current - 1 : q.a - m.current, 'marimba');
     if (q.op === '-') audio.whoosh();
     spark(e.nativeEvent.clientX, e.nativeEvent.clientY, q.op === '+' ? B : A);
-    if (m.current === q.b) timer.current = window.setTimeout(() => api.ask(q.op === '+' ? `${q.a} と ${q.b} で いくつ？` : `のこりは いくつ？`), 350);
+    if (m.current === q.b) timer.current = window.setTimeout(() => api.ask(lines.howMany(q)), 350);
   };
   useScene3D(<TowerScene q={q} moved={moved} hint={ready ? 0 : hint} happy={locked} onTap={tap} />);
 
@@ -54,7 +55,7 @@ export default function Game({ level, turn, hint, locked, api }: TurnProps) {
         <i>＝</i>
         <b className={locked ? 'sum-ans' : 'sum-q'}>{locked ? <Num n={q.answer} /> : '？'}</b>
       </div>
-      <NumberKeys choices={q.choices} answer={q.answer} hint={hint} locked={locked} show={ready} onPick={(n, ok, at) => (ok ? api.correct({ ...at, key: `s:${q.a}${q.op}${q.b}`, say: q.op === '+' ? `${q.a} たす ${q.b} は ${q.answer}！` : `${q.a} ひく ${q.b} は ${q.answer}！` }) : api.miss({ say: `それは ${n}` }))} />
+      <NumberKeys choices={q.choices} answer={q.answer} hint={hint} locked={locked} show={ready} onPick={(n, ok, at) => (ok ? api.correct({ ...at, key: `s:${q.a}${q.op}${q.b}`, say: lines.yes(q) }) : api.miss({ say: lines.itIs(n) }))} />
     </>
   );
 }

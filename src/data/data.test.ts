@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Speaker } from 'chibi-runtime/tts';
+import { sentencesOf, utterancesOf } from '../text/utterances';
+import { applyPitch, pitchPlan, unmarked } from '../text/accent';
 import { voiceText } from '../text/voiceText';
 import { HIRAGANA, KANA_MAX_LEVEL, choiceCount, kanaPool, toKata } from './kana';
 import { KANJI } from './kanji';
@@ -40,7 +42,7 @@ describe('voice readings', () => {
     speaker = await load(gguf('chibi-tts/chibi-runtime/chibi-tts-int4.gguf'), { reader });
   });
   const phonemes = (text: string) =>
-    speaker.utterances(voiceText(text)).map((u) => u.text).join(' ').replace(/<\w+>/g, '').replace(/([a-zA-Z])[LHF]\b/g, '$1').replace(/\s+/g, '');
+    sentencesOf(voiceText(text)).flatMap((t) => utterancesOf(speaker, t)).map((u) => u.text).join(' ').replace(/<\w+>/g, '').replace(/([a-zA-Z])[LHF]\b/g, '$1').replace(/\s+/g, '');
 
   it('says the kana itself, not a particle', () => {
     expect(phonemes('「は」は どれ？')).toMatch(/^hawa/);
@@ -56,8 +58,26 @@ describe('voice readings', () => {
   it('says ハコちゃん, not わこちゃん', () => {
     expect(phonemes('ハコちゃんを とんとん してね！')).toMatch(/^hako/);
   });
-  it('reads the names of the kanji and the sums', () => {
-    expect(phonemes('やま の かんじは どれ？')).toMatch(/^yamano/);
-    expect(phonemes('2 たす 3 は 5！')).toMatch(/^nitasU?u?s/i);
+
+  /** 遊びと画面の読み上げ文を全部あつめる（`lines.ts` を足せば、自動で入る） */
+  const files = import.meta.glob<{ all: () => string[] }>(['../games/*/lines.ts', '../screens/lines.ts'], { eager: true });
+  const lines = [...new Set(Object.values(files).flatMap((m) => m.all()))];
+
+  it('speaks every line with the accent written in it, not a guess', () => {
+    expect(lines.length).toBeGreaterThan(500);
+    const bad = [...new Set(lines.flatMap((l) => sentencesOf(voiceText(l))))].filter((t) => {
+      const plan = pitchPlan(t);
+      return !plan || !applyPitch(JSON.parse(speaker.reader.read_layer1(unmarked(t).trim())), plan);
+    });
+    expect(bad).toEqual([]);
+  }, 60_000);
+  it('reads particles and long sounds as spoken', () => {
+    expect(phonemes('やまの かんじは ど＼れ？')).toBe('yamanokaNjiwadore?');
+    expect(phonemes('この かんじは やま＼。 え＼は ど＼れ？')).toMatch(/kaNjiwayama_?ewadore\?$/);
+    expect(phonemes('に＼ たす さんは ご＼！')).toMatch(/^nitasUsaNwago!$/i);
+  });
+  it('says いぬ low-high and drops after it', () => {
+    const [u] = utterancesOf(speaker, voiceText('いぬ＼は ど＼れ？'));
+    expect(u!.text).toContain('iL nF uF wL aL <sp> dF oF rL eL ?');
   });
 });

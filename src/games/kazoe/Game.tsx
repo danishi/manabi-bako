@@ -8,6 +8,7 @@ import { Num } from '../../ui/Glyph';
 import { Springy, useFitCamera } from '../../three/kit';
 import { useScene3D } from '../../three/tunnel';
 import { NumberKeys } from '../_shared/NumberKeys';
+import * as lines from './lines';
 import type { TurnProps } from '../types';
 import { CRITTERS, Critter, type CritterId } from './critters';
 
@@ -46,7 +47,7 @@ function Count({ level, hint, locked, api }: TurnProps) {
   const c = CRITTERS[q.kind];
 
   useEffect(() => {
-    api.ask(`${c.name}を ひとつずつ さわって かぞえよう！`);
+    api.ask(lines.ask(q.kind));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -61,8 +62,8 @@ function Count({ level, hint, locked, api }: TurnProps) {
     setCounted(seen.current);
     audio.scale(k - 1, 'marimba');
     spark(e.nativeEvent.clientX, e.nativeEvent.clientY, c.color);
-    if (k < q.n) api.ask(`${k}！`);
-    else api.ask(`${k}！ ぜんぶで いくつ？`);
+    if (k < q.n) api.ask(lines.count(k));
+    else api.ask(lines.howMany(k));
   };
 
   useScene3D(<CountScene kind={q.kind} spots={q.spots} counted={counted} hint={hint} happy={locked} onTap={tap} />);
@@ -70,7 +71,7 @@ function Count({ level, hint, locked, api }: TurnProps) {
   return (
     <>
       <div className="count-now" aria-live="polite">{counted.length ? <Num key={counted.length} n={counted.length} /> : <span className="count-hand">👆</span>}</div>
-      <NumberKeys choices={q.choices} answer={q.n} hint={hint} locked={locked} show={all} onPick={(n, ok, at) => (ok ? api.correct({ ...at, key: `n:${q.n}`, say: `${q.n}！` }) : api.miss({ say: `それは ${n}` }))} />
+      <NumberKeys choices={q.choices} answer={q.n} hint={hint} locked={locked} show={all} onPick={(n, ok, at) => (ok ? api.correct({ ...at, key: `n:${q.n}`, say: lines.count(q.n) }) : api.miss({ say: lines.itIs(n) }))} />
     </>
   );
 }
@@ -108,7 +109,7 @@ function Compare({ level, hint, locked, api }: TurnProps) {
   const [picked, setPicked] = useState<number | null>(null);
 
   useEffect(() => {
-    api.ask('どっちが おおい？');
+    api.ask(lines.WHICH);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -117,8 +118,8 @@ function Compare({ level, hint, locked, api }: TurnProps) {
     if (locked || picked === side) return;
     audio.tap();
     setPicked(side);
-    if (side === q.more) api.correct({ x: e.nativeEvent.clientX, y: e.nativeEvent.clientY, say: `${q.n[q.more]}と ${q.n[1 - q.more]}。 こっちが おおい！` });
-    else api.miss({ say: 'もういちど みてみよう' });
+    if (side === q.more) api.correct({ x: e.nativeEvent.clientX, y: e.nativeEvent.clientY, say: lines.more(q.n[q.more]!, q.n[1 - q.more]!) });
+    else api.miss({ say: lines.LOOK_AGAIN });
   };
   useScene3D(<CompareScene q={q} hint={hint} picked={picked} happy={locked} onTap={tap} />);
   return null;

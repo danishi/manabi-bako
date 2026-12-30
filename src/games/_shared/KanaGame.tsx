@@ -8,6 +8,7 @@ import { useProgress } from '../../state/progress';
 import { Glyph } from '../../ui/Glyph';
 import { Icon } from '../../ui/Icon';
 import { Key } from '../../ui/Key';
+import { kanaLines } from './lines';
 import type { TurnProps } from '../types';
 
 const KEY_COLORS = ['#f0503c', '#2e7fe0', '#1f9d63', '#ff8f1f', '#7b4fd6', '#ff5c9a'];
@@ -34,8 +35,9 @@ export function makeKanaQuestion(script: Script, level: number): Question {
 /** 絵と声を手がかりに、はじめの文字のふうせんをわる */
 export function KanaGame({ script, level, hint, locked, api }: TurnProps & { script: Script }) {
   const [q] = useState(() => makeKanaQuestion(script, level));
+  const ask = () => api.ask(kanaLines.ask(q.target, q.word));
   useEffect(() => {
-    api.ask(q.word ? `${q.word.text} の 「${q.target}」は どれ？` : `「${q.target}」は どれ？`);
+    ask();
     // 問題は 1 回だけ読む
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -45,14 +47,14 @@ export function KanaGame({ script, level, hint, locked, api }: TurnProps & { scr
       <div className="kana-prompt">
         {q.word ? (
           <>
-            <button className="pic" aria-label={q.word.text} onPointerDown={() => { audio.tap(); api.ask(`${q.word!.text} の 「${q.target}」は どれ？`); }}>{q.word.pic}</button>
+            <button className="pic" aria-label={q.word.text} onPointerDown={() => { audio.tap(); ask(); }}>{q.word.pic}</button>
             <p className="kana-word" aria-hidden>
               <span className={`kana-blank${locked ? ' is-filled' : ''}`}>{locked ? <Glyph char={q.target} width={10} /> : '？'}</span>
               {[...q.word.text].slice(1).map((c, i) => <span key={i}>{c}</span>)}
             </p>
           </>
         ) : (
-          <button className="pic pic-ear" aria-label="もういちど きく" onPointerDown={() => { audio.tap(); api.ask(`「${q.target}」は どれ？`); }}><Icon name="speaker" /></button>
+          <button className="pic pic-ear" aria-label="もういちど きく" onPointerDown={() => { audio.tap(); ask(); }}><Icon name="speaker" /></button>
         )}
       </div>
       <div className={`balloons n${q.choices.length}`}>
@@ -69,8 +71,8 @@ export function KanaGame({ script, level, hint, locked, api }: TurnProps & { scr
             onPick={(ok, at) => {
               if (ok) {
                 audio.pop(0.4);
-                api.correct({ ...at, key: c, say: q.word ? `${q.word.text} の 「${c}」！` : `「${c}」！` });
-              } else api.miss({ say: `それは 「${c}」` });
+                api.correct({ ...at, key: c, say: kanaLines.yes(c, q.word) });
+              } else api.miss({ say: kanaLines.itIs(c) });
             }}
           >
             <Glyph char={c} />

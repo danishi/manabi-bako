@@ -6,6 +6,7 @@ import { useProgress } from '../state/progress';
 import { useUi } from '../state/ui';
 import { speak } from '../text/speech';
 import { Icon } from '../ui/Icon';
+import { LINES } from './lines';
 
 const TIMBRES = ['marimba', 'bell', 'pluck', 'toy'] as const;
 
@@ -21,7 +22,7 @@ export function Stickers() {
 
   useEffect(() => {
     audio.playSong('jam', 2);
-    speak(useProgress.getState().stickers ? 'シールを おすと おとが なるよ！' : 'あそぶと シールが もらえるよ！');
+    speak(useProgress.getState().stickers ? LINES.book : LINES.bookEmpty);
   }, []);
 
   const hit = (el: HTMLElement, n: number) => {

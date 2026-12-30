@@ -17,7 +17,7 @@ describe('numberKana', () => {
 
 describe('voiceText', () => {
   it('reads a quoted single kana by its own sound', () => {
-    expect(voiceText('「は」は どれ？').trim()).toBe('ハ は どれ?');
+    expect(voiceText('「は」は ど＼れ？')).toBe('ハ\\は ど\\れ?');
   });
 
   it('keeps the word spaces', () => {

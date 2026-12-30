@@ -7,6 +7,7 @@ import { spark } from '../../fx/particles';
 import { pickItem } from '../../sim/learn';
 import { advance, dist, strokeDone, TOLERANCE, type Pt } from '../../sim/trace';
 import { useProgress } from '../../state/progress';
+import * as lines from './lines';
 import type { TurnProps } from '../types';
 
 /** 画数が少なく、まっすぐなものから順に */
@@ -18,9 +19,6 @@ const SETS = [
   [...'火水目手犬花雨虫車石'],
 ];
 export const NAZORI_MAX_LEVEL = SETS.length;
-
-const YOMI = new Map([...KANJI.map((k) => [k.char, k.yomi] as const), ['一', 'いち'], ['二', 'に'], ['三', 'さん'], ['日', 'ひ']]);
-const nameOf = (c: string) => YOMI.get(c) ?? `「${c}」`;
 
 const recent: string[] = [];
 
@@ -53,7 +51,7 @@ export default function Game({ level, hint, locked, api }: TurnProps) {
   const word = wordsFor(char)[0] ?? KANJI.find((k) => k.char === char);
 
   useEffect(() => {
-    api.ask(`${nameOf(char)} を なぞって みよう！`);
+    api.ask(lines.ask(char));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -89,7 +87,7 @@ export default function Game({ level, hint, locked, api }: TurnProps) {
     if (s.stroke < points.length) {
       audio.snap();
       spark(end.x, end.y);
-    } else api.correct({ x: end.x, y: end.y, key: `w:${char}`, say: word ? `${'text' in word ? `${word.text} の ` : ''}${nameOf(char)}！` : `${nameOf(char)}！` });
+    } else api.correct({ x: end.x, y: end.y, key: `w:${char}`, say: lines.yes(char) });
   };
 
   const release = (e: PointerEvent) => {

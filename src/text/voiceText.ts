@@ -3,12 +3,13 @@ import { toKata } from '../data/kana';
 /**
  * 読み上げの声（chibi-tts）に渡す文にする（mushi-niwa から持ってきたもの）。
  * - 単独のかな 1 文字はカタカナにする。「は は どれ？」だと はじめの「は」を助詞の「わ」と読むが、「ハ は どれ？」なら正しい。
+ *   アクセントは「高く言って、助詞で下がる」（`accent.ts` の印をつける）。
  * - 数字はひらがなにする。chibi-yomi は「3こ」「10ぴき」などを読みまちがえるので、数と助数詞の音のかわりかたをここで決める。
  */
 export function voiceText(text: string): string {
   return text
     .normalize('NFKC')
-    .replace(/「([ぁ-ん])」/g, (_m, c: string) => ` ${toKata(c)} `)
+    .replace(/「([ぁ-んァ-ン])」/g, (_m, c: string) => `${toKata(c)}\\`)
     .replace(/(\d)\s*[〜~]\s*(?=\d)/g, '$1から ')
     .replace(NUMBER, (_m, digits: string, counter: string | undefined) => withCounter(Number(digits), counter ?? ''));
 }

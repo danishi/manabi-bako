@@ -1,6 +1,7 @@
 import { useSettings } from '../state/settings';
+import { unmarked } from './accent';
 import { voiceText } from './voiceText';
-import { speakVoice, stopVoice } from './voice';
+import { speakVoice, stopVoice, voiceStatus } from './voice';
 
 let jaVoice: SpeechSynthesisVoice | null | undefined;
 
@@ -12,19 +13,39 @@ function pickVoice(): SpeechSynthesisVoice | null {
   return jaVoice ?? null;
 }
 
-/**
- * 設定で読み上げがオンのとき（`force` は いつでも）話す。声は chibi-tts（`voice.ts`。端末の 中で 合成）。
- * 声の 用意が できる まで・読めない 文は 端末の 音声合成で ひらがなの 読みを 話す。
- */
-export function speak(text: string, force = false) {
-  if (!force && !useSettings.getState().speech) return;
-  globalThis.speechSynthesis?.cancel();
-  if (speakVoice(text, () => speakSystem(text))) return;
-  speakSystem(text);
+/** chibi-tts の準備を待つ長さ。これをすぎたら端末の音声で読む（はじめての読みこみは、回線しだいで数秒かかる） */
+const WAIT_MS = 15_000;
+let waiting = 0;
+
+function stopWaiting() {
+  window.clearInterval(waiting);
+  waiting = 0;
 }
 
-/** 読み上げを 止める */
+/**
+ * 話す。声は chibi-tts（`voice.ts`。端末の中で合成）。
+ * 端末の音声合成にはアクセントを指定できず、ひらがなの文では高低をまちがえやすい。
+ * そのため準備中は待ち（待つのは、いちばん新しい文だけ）、chibi-tts が使えないときだけ端末の音声で読む。
+ */
+export function speak(text: string) {
+  stopWaiting();
+  if (!useSettings.getState().speech) return;
+  globalThis.speechSynthesis?.cancel();
+  const bySystem = () => speakSystem(text);
+  if (speakVoice(text, bySystem)) return;
+  stopVoice();
+  const until = performance.now() + WAIT_MS;
+  waiting = window.setInterval(() => {
+    if (voiceStatus.state === 'failed' || performance.now() > until) {
+      stopWaiting();
+      bySystem();
+    } else if (speakVoice(text, bySystem)) stopWaiting();
+  }, 80);
+}
+
+/** 読み上げを止める */
 export function stopSpeaking() {
+  stopWaiting();
   stopVoice();
   globalThis.speechSynthesis?.cancel();
 }
@@ -33,7 +54,7 @@ function speakSystem(text: string) {
   const synth = globalThis.speechSynthesis;
   if (!synth) return;
   synth.cancel();
-  const u = new SpeechSynthesisUtterance(voiceText(text));
+  const u = new SpeechSynthesisUtterance(unmarked(voiceText(text)));
   u.lang = 'ja-JP';
   u.rate = 0.95;
   u.pitch = 1.15;

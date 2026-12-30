@@ -2,6 +2,7 @@ import { audio } from '../audio/engine';
 import { useUi } from '../state/ui';
 import { speak } from '../text/speech';
 import { Hako } from '../ui/Hako';
+import { LINES } from './lines';
 
 const TITLE = ['ま', 'な', 'び', 'ば', 'こ'];
 const TITLE_COLORS = ['var(--red)', 'var(--blue)', 'var(--green)', 'var(--purple)', 'var(--orange)'];
@@ -22,7 +23,7 @@ export function Boot() {
     audio.unlock();
     audio.playSong('home');
     audio.pop();
-    speak('まなびばこ！ どれで あそぶ？');
+    speak(LINES.hello);
     useUi.getState().go('home');
   };
   return (

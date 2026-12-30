@@ -3,6 +3,7 @@ import { audio } from '../audio/engine';
 import { celebrate } from '../fx/celebrate';
 import { fireworkAt } from '../fx/particles';
 import { pick } from '../sim/rng';
+import { PRAISE } from '../screens/lines';
 import { RewardBox } from '../screens/RewardBox';
 import { useProgress } from '../state/progress';
 import { useUi } from '../state/ui';
@@ -13,7 +14,6 @@ import type { GameDef, TurnApi } from './types';
 
 /** さわらないまま何秒たったら、もういちど読み上げる（2 回めからは、こたえも光る） */
 const IDLE_MS = 9000;
-const PRAISE = ['すごい！', 'やったね！', 'そのちょうし！', 'ばっちり！', 'かっこいい！'];
 
 /** どの遊びにも共通の進行: 出題 → せいかいの演出 → つぎの問題 → ファンファーレ → ごほうびの箱 */
 export function GameFrame({ def }: { def: GameDef }) {

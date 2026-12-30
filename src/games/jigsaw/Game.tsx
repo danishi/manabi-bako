@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { shuffle, shuffleBag } from '../../sim/rng';
 import { DragBoard, type DragItem } from '../../ui/DragBoard';
 import { useWide } from '../../ui/useWide';
+import * as lines from './lines';
 import type { TurnProps } from '../types';
 import { cut, outline } from './cut';
 import { PICTURES } from './pictures';
@@ -21,7 +22,7 @@ export default function Game({ level, turn, hint, locked, api }: TurnProps) {
     return { pic: nextPicture(), cols, rows, cells, tray: shuffle(cells.map((_, i) => i)) };
   });
   useEffect(() => {
-    api.ask(`${q.pic.name}の えを つくろう！`);
+    api.ask(lines.ask(q.pic));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -64,7 +65,7 @@ export default function Game({ level, turn, hint, locked, api }: TurnProps) {
       locked={locked}
       hint={hint}
       onWrong={() => api.miss()}
-      onDone={(at) => api.correct({ ...at, say: `${q.pic.name}！` })}
+      onDone={(at) => api.correct({ ...at, say: lines.yes(q.pic) })}
       slots={(placed, glow) => (
         <>
           <defs>

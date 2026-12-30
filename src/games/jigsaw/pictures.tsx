@@ -8,9 +8,10 @@ const Eyes = ({ x, y, d = 9, r = 3.4 }: { x: number; y: number; d?: number; r?: 
   <><circle cx={x - d} cy={y} r={r} fill="#2a2140" /><circle cx={x + d} cy={y} r={r} fill="#2a2140" /><circle cx={x - d + 1.2} cy={y - 1.2} r={r * 0.35} fill="#fff" /><circle cx={x + d + 1.2} cy={y - 1.2} r={r * 0.35} fill="#fff" /></>
 );
 
-export const PICTURES: { name: string; art: ReactNode }[] = [
+export const PICTURES: { name: string; accent: number; art: ReactNode }[] = [
   {
     name: 'きしゃ',
+    accent: 2,
     art: (
       <>
         <rect width="120" height="120" fill="#8fd6ff" />
@@ -28,6 +29,7 @@ export const PICTURES: { name: string; art: ReactNode }[] = [
   },
   {
     name: 'くじら',
+    accent: 0,
     art: (
       <>
         <rect width="120" height="120" fill="#bfeaff" /><rect y="62" width="120" height="58" fill="#2e7fe0" />
@@ -43,6 +45,7 @@ export const PICTURES: { name: string; art: ReactNode }[] = [
   },
   {
     name: 'ロケット',
+    accent: 2,
     art: (
       <>
         <rect width="120" height="120" fill="#2b2360" /><circle cx="20" cy="98" r="26" fill="#ff8f1f" /><ellipse cx="20" cy="98" rx="38" ry="7" fill="none" stroke="#ffcf33" strokeWidth="4" />
@@ -59,6 +62,7 @@ export const PICTURES: { name: string; art: ReactNode }[] = [
   },
   {
     name: 'ライオン',
+    accent: 0,
     art: (
       <>
         <rect width="120" height="120" fill="#ffe07a" /><path d="M0 92h120v28H0z" fill="#5cc26a" /><path d="M0 0h34L0 34z" fill="#ff8f1f" /><path d="M120 0v26L92 0z" fill="#8fd6ff" />
@@ -72,6 +76,7 @@ export const PICTURES: { name: string; art: ReactNode }[] = [
   },
   {
     name: 'おうち',
+    accent: 0,
     art: (
       <>
         <rect width="120" height="120" fill="#ffd0e2" /><rect y="86" width="120" height="34" fill="#4db36a" /><circle cx="18" cy="20" r="11" fill="#f0503c" />
@@ -85,6 +90,7 @@ export const PICTURES: { name: string; art: ReactNode }[] = [
   },
   {
     name: 'きょうりゅう',
+    accent: 0,
     art: (
       <>
         <rect width="120" height="120" fill="#ffe9b8" /><path d="M66 84 92 34 120 84z" fill="#a4603a" /><path d="M84 50 92 34l9 17-5 5-5-5-4 4z" fill="#f0503c" /><rect y="82" width="120" height="38" fill="#8bd06a" />

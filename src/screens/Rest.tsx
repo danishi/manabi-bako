@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { audio } from '../audio/engine';
 import { speak } from '../text/speech';
 import { Hako } from '../ui/Hako';
+import { LINES } from './lines';
 
 const REST_SECONDS = 20;
 
@@ -10,7 +11,7 @@ export function Rest({ onDone }: { onDone: () => void }) {
   const [awake, setAwake] = useState(false);
   useEffect(() => {
     audio.stopSong();
-    speak('たくさん あそんだね。 ハコちゃんは ひとやすみ。 おめめも やすめようね。');
+    speak(LINES.rest);
     const id = window.setTimeout(() => setAwake(true), REST_SECONDS * 1000);
     return () => window.clearTimeout(id);
   }, []);

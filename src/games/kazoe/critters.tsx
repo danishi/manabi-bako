@@ -6,10 +6,10 @@ import { Face, mat } from '../../three/kit';
 
 /** 数えるもの。まるい体に顔をつけた、おもちゃ */
 export const CRITTERS = {
-  hiyoko: { name: 'ひよこ', color: '#ffd23f' },
-  ringo: { name: 'りんご', color: '#f0503c' },
-  kaeru: { name: 'かえる', color: '#4cc06a' },
-  buta: { name: 'ぶた', color: '#ff9cc4' },
+  hiyoko: { color: '#ffd23f' },
+  ringo: { color: '#f0503c' },
+  kaeru: { color: '#4cc06a' },
+  buta: { color: '#ff9cc4' },
 } as const;
 export type CritterId = keyof typeof CRITTERS;
 

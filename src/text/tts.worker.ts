@@ -4,6 +4,7 @@
  * 文ごとに 作って すぐ 送る（長い 豆知識でも 最初の 文から 鳴らせる）。あたらしい 読み上げが 来たら 前の 文の 続きは 作らない。
  */
 import { limitPeak, load, type Speaker } from 'chibi-runtime/tts';
+import { sentencesOf, utterancesOf } from './utterances';
 
 export type VoiceRequest = { type: 'load'; base: string } | { type: 'speak'; id: number; text: string } | { type: 'stop' };
 export type VoiceReply =
@@ -44,17 +45,12 @@ scope.onmessage = (e: MessageEvent<VoiceRequest>) => {
   }
 };
 
-/** 文の おわり（。！？…）で 区切る */
-function sentences(text: string): string[] {
-  return (text.match(/[^。．！？!?…\n]+[。．！？!?…]*/g) ?? []).map((s) => s.trim()).filter((s) => /[\p{L}\p{N}]/u.test(s));
-}
-
 async function run(id: number, text: string) {
   let ok = false;
   try {
     if (!speaker) throw new Error('not loaded');
-    for (const sentence of sentences(text)) {
-      for (const utterance of speaker.utterances(sentence)) {
+    for (const sentence of sentencesOf(text)) {
+      for (const utterance of utterancesOf(speaker, sentence)) {
         if (current !== id) return;
         const audio = speaker.synthesize(utterance, { voice: VOICE, speed: SPEED });
         limitPeak(audio);

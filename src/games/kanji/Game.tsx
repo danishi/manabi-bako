@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import { audio } from '../../audio/engine';
-import { confusable, kanjiPool, type Kanji } from '../../data/kanji';
+import { confusable, kanjiPool } from '../../data/kanji';
 import { pickItem } from '../../sim/learn';
 import { shuffle } from '../../sim/rng';
 import { useProgress } from '../../state/progress';
 import { Glyph } from '../../ui/Glyph';
 import { Key } from '../../ui/Key';
+import * as lines from './lines';
 import type { TurnProps } from '../types';
 
 const recent: string[] = [];
-const say = (k: Kanji) => (k.yomi.length === 1 ? `「${k.yomi}」` : k.yomi);
 
 /** 絵と漢字をむすびつける。せいかいすると、絵が漢字に「へんしん」する */
 export default function Game({ level, turn, hint, locked, api }: TurnProps) {
@@ -22,7 +22,7 @@ export default function Game({ level, turn, hint, locked, api }: TurnProps) {
     // 漢字をえらぶ問題と、絵をえらぶ問題を交互に
     return { target, choices: shuffle([target, ...others]), toPic: turn % 2 === 1 };
   });
-  const ask = () => api.ask(q.toPic ? `この かんじは ${say(q.target)}。 えは どれ？` : `${say(q.target)} の かんじは どれ？`);
+  const ask = () => api.ask(q.toPic ? lines.askPic(q.target) : lines.askChar(q.target));
   useEffect(() => {
     ask();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -43,7 +43,7 @@ export default function Game({ level, turn, hint, locked, api }: TurnProps) {
             locked={locked}
             glow={hint >= 2}
             label={k.yomi}
-            onPick={(ok, at) => (ok ? api.correct({ ...at, key: k.char, say: `${say(k)}！` }) : api.miss({ say: `それは ${say(k)}` }))}
+            onPick={(ok, at) => (ok ? api.correct({ ...at, key: k.char, say: lines.yes(k) }) : api.miss({ say: lines.itIs(k) }))}
           >
             {q.toPic ? <span className="key-pic">{k.pic}</span> : <Glyph char={k.char} width={7.5} />}
           </Key>

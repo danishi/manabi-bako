@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { shuffle } from '../../sim/rng';
 import { DragBoard, type DragItem } from '../../ui/DragBoard';
 import { useWide } from '../../ui/useWide';
+import * as lines from './lines';
 import type { TurnProps } from '../types';
 import { SHAPES, ShapeBlock, type ShapeId } from './shapes';
 
@@ -15,7 +16,7 @@ export default function Game({ level, hint, locked, api }: TurnProps) {
     return { ids, holes: shuffle(ids) };
   });
   useEffect(() => {
-    api.ask('おなじ かたちの あなに いれてね！');
+    api.ask(lines.ASK);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -49,9 +50,9 @@ export default function Game({ level, hint, locked, api }: TurnProps) {
       reach={24}
       locked={locked}
       hint={hint}
-      onPlace={(id) => api.ask(`${SHAPES[id as ShapeId].name}！`)}
-      onWrong={(id) => api.miss({ say: `これは ${SHAPES[id as ShapeId].name}` })}
-      onDone={(at) => api.correct({ ...at, say: 'ぴったり！' })}
+      onPlace={(id) => api.ask(lines.placed(id as ShapeId))}
+      onWrong={(id) => api.miss({ say: lines.itIs(id as ShapeId) })}
+      onDone={(at) => api.correct({ ...at, say: lines.DONE })}
       slots={(placed, glow) => (
         <>
           <rect x="1" y="1" width={panel.w - 2} height={panel.h - 2} rx="9" fill="#fff" />
