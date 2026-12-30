@@ -31,11 +31,17 @@ npm run build && npm run e2e
 
 `npm run e2e` は WebKit を使います（`npx playwright install webkit`）。インストールずみの Chrome で動かすときは `E2E_CHROME=1 npm run e2e` です。
 
-## 使っているもの
+## ライセンス
+
+このリポジトリのコードは [MIT License](LICENSE) です。ただし、次の 2 つは MIT の対象外で、それぞれ元のライセンスのままです。
 
 | もの | 出どころ | ライセンス |
 |---|---|---|
-| 書き順データ（`src/data/strokes/strokes.json`） | [KanjiVG](https://kanjivg.tagaini.net/) © Ulrich Apel | CC BY-SA 3.0 |
-| 読み上げのモデル（`public/voice/`） | [chibi-tts / chibi-yomi](https://huggingface.co/simulacra-inc) | Apache-2.0 |
+| 書き順データ（`src/data/strokes/strokes.json`） | [KanjiVG](https://kanjivg.tagaini.net/) © Ulrich Apel | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| 読み上げのモデル（`public/voice/`） | [chibi-tts / chibi-yomi](https://huggingface.co/simulacra-inc) | [Apache-2.0](public/voice/LICENSE) |
 
 音楽と効果音は Web Audio で合成しています。絵は SVG と 3D をコードで描き、ことばとシールの絵には端末の絵文字を使っています。
+
+## 免責事項
+
+本ソフトウェアは現状のまま無償で提供し、学習内容の正しさや効果を保証しません。小さなお子さまが遊ぶときは、保護者の方が見守ってください。くわしくは [DISCLAIMER.md](DISCLAIMER.md) をご覧ください。
