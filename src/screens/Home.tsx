@@ -4,6 +4,7 @@ import { STICKERS } from '../data/stickers';
 import { CATEGORY_COLOR, GAMES } from '../games/registry';
 import { useProgress } from '../state/progress';
 import { useUi } from '../state/ui';
+import { Updated } from '../ui/Updated';
 import { SettingsGate } from '../ui/ParentalGate';
 
 /** おもちゃの仕切り箱。1 マスに 1 つの遊びが入っている */
@@ -42,7 +43,10 @@ export function Home() {
           <span className="cell-name">シールちょう</span>
         </button>
       </div>
-      <SettingsGate />
+      <footer className="home-foot">
+        <Updated />
+        <SettingsGate />
+      </footer>
     </div>
   );
 }

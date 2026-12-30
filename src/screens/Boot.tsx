@@ -1,6 +1,7 @@
 import { audio } from '../audio/engine';
 import { useUi } from '../state/ui';
 import { speak } from '../text/speech';
+import { Updated } from '../ui/Updated';
 import { Hako } from '../ui/Hako';
 import { LINES } from './lines';
 
@@ -31,6 +32,7 @@ export function Boot() {
       <Title />
       <span className="boot-hako"><Hako /></span>
       <span className="boot-hand" aria-hidden>👆</span>
+      <Updated />
     </button>
   );
 }

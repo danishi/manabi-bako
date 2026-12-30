@@ -18,6 +18,8 @@
 変更は PR を作らず、main に直接 push する（ユーザー判断）。
 完了の条件: `npm run build`・`npm test`・`npm run e2e` がすべて通ること。main への push で、テストのあと GitHub Pages に自動で公開される。
 
+CI（`.github/workflows/ci.yml`）は速さを保つ（ユーザー要望。「長すぎる」）: 単体テストとビルド、E2E 3 台を同時に動かす。ブラウザは Playwright の公式イメージに入っているものを使い、その場でインストールしない。`@playwright/test` を上げるときは、イメージの版もそろえる。文書だけの変更では動かない。
+
 ## 遊びの足しかた
 
 1. `src/games/<id>/index.tsx` で `GameDef`（`src/games/types.ts`）を default export する。`registry.ts` が自動で集めるので、ホームのマスが 1 つ増える（ほかのファイルはさわらない）。

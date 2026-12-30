@@ -8,9 +8,12 @@ const base = process.env.BASE_PATH ?? '/manabi-bako/';
 // 設定画面に出す版のしるし（CI ではコミットの先頭 7 文字）
 const appVersion = `${(process.env.GITHUB_SHA ?? 'local').slice(0, 7)} (${new Date().toISOString().slice(0, 10)})`;
 
+// タイトルとホームに小さく出す、最終更新の日時（日本時間）
+const updatedAt = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date());
+
 export default defineConfig({
   base,
-  define: { __APP_VERSION__: JSON.stringify(appVersion) },
+  define: { __APP_VERSION__: JSON.stringify(appVersion), __UPDATED_AT__: JSON.stringify(updatedAt) },
   plugins: [
     react(),
     VitePWA({

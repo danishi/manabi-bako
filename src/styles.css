@@ -51,7 +51,7 @@ svg { display: block; }
 .cell::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 10px 0 rgba(42, 33, 64, .2), inset 5px 0 0 rgba(42, 33, 64, .1); pointer-events: none; }
 .cell:active .cell-pic { transform: scale(.86); }
 @keyframes cell-in { from { transform: scale(.3); opacity: 0; } }
-.cell-pic { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; transform: translateY(calc(var(--beat) * -5px)) rotate(calc(var(--beat) * 2deg)); }
+.cell-pic { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; transform: translateY(calc(var(--beat) * -5px)) rotate(calc(var(--beat) * 2deg)); }
 .cell:nth-child(even) .cell-pic { transform: translateY(calc(var(--beat) * -5px)) rotate(calc(var(--beat) * -2deg)); }
 .cell-pic > svg { width: min(100%, 118px); height: 100%; max-height: 118px; }
 .cell-name { font-size: clamp(11px, 3.3vw, 19px); white-space: nowrap; line-height: 1.25; }
@@ -62,7 +62,11 @@ svg { display: block; }
 .cell-stickers { display: flex; justify-content: center; align-items: center; }
 .cell-stickers .sticker { font-size: min(9.5vw, 46px); margin: 0 -8px; }
 .sticker-empty { opacity: .7; }
-.gear { position: relative; align-self: flex-end; display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 8px; color: #7a5a00; font-size: 11px; }
+.home-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.updated { color: #7a5a00; font-size: 11px; white-space: nowrap; }
+.home-foot .updated { padding-left: 8px; }
+.boot .updated { position: absolute; left: 0; right: 0; bottom: calc(10px + var(--safe-b)); text-align: center; }
+.gear { position: relative; display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 8px; color: #7a5a00; font-size: 11px; }
 .gear .icon { width: 21px; height: 21px; }
 .hold-ring { position: absolute; left: 2px; top: 1px; width: 32px; height: 32px; transform: rotate(-90deg); pointer-events: none; }
 .hold-ring circle { fill: none; stroke: var(--ink); stroke-width: 9; }
@@ -235,7 +239,7 @@ svg { display: block; }
 @media (max-height: 460px) {
   .cell-name { font-size: 10px; }
   .bar { padding: 6px 12px; } .round-btn { width: 46px; height: 46px; } .round-btn.big { width: 66px; height: 66px; }
-  .tray { grid-template-columns: repeat(6, 1fr); grid-auto-rows: minmax(90px, 1fr); } .next-game { height: 74px; } .next-pic { width: 74px; height: 60px; } .next-pic > * { max-height: 50px; }
+  .tray { grid-template-columns: repeat(7, 1fr); grid-auto-rows: minmax(90px, 1fr); } .next-game { height: 74px; } .next-pic { width: 74px; height: 60px; } .next-pic > * { max-height: 50px; }
   .nazori-board { width: calc(100dvh - 80px); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -275,4 +279,4 @@ svg { display: block; }
 /* さいごの 1 マスだけが次の段にあふれたら、段いっぱいに広げる */
 @media (orientation: portrait) { .cell:last-child:nth-child(3n + 1) { grid-column: 1 / -1; } }
 @media (orientation: landscape) and (min-height: 461px) { .cell:last-child:nth-child(4n + 1) { grid-column: 1 / -1; } }
-@media (orientation: landscape) and (max-height: 460px) { .cell:last-child:nth-child(6n + 1) { grid-column: 1 / -1; } }
+@media (orientation: landscape) and (max-height: 460px) { .cell:last-child:nth-child(7n + 1) { grid-column: 1 / -1; } }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { countOf, openGame, openHome, progress, settled, spot, stage, watchErrors } from './app';
+import { APP, countOf, openGame, openHome, progress, settled, spot, stage, watchErrors } from './app';
 
 const turnReady = (page: Page, turn: number) => expect(page.locator(`[data-testid="stage"][data-turn="${turn}"][data-phase="play"]:not(.is-locked)`)).toBeVisible({ timeout: 20_000 });
 const press = (page: Page, sel: string) => page.locator(sel).first().dispatchEvent('pointerdown', { isPrimary: true, bubbles: true });
@@ -338,4 +338,12 @@ test('opens offline after one visit', async ({ page, context, browserName }) => 
   await context.setOffline(true);
   await openGame(page, 'kazoe');
   await expect(page.locator('.stage3d canvas')).toBeVisible();
+});
+
+test('@wide shows when it was last updated, on the title and at home', async ({ page }) => {
+  await page.goto(APP);
+  await expect(page.getByTestId('updated')).toHaveText(/^最終更新 \d{4}\/\d{1,2}\/\d{1,2} \d{2}:\d{2}$/);
+  await page.getByTestId('boot').click({ force: true });
+  await expect(page.getByTestId('home-screen').getByTestId('updated')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId('settings-gate')).toBeInViewport({ ratio: 1 });
 });
