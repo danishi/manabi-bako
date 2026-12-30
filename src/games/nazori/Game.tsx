@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { audio } from '../../audio/engine';
 import { STROKES } from '../../data/strokes';
 import { spark } from '../../fx/particles';
-import { advance, dist, strokeDone, TOLERANCE, type Pt } from '../../sim/trace';
+import { dist, follow, strokeDone, TOLERANCE, type Pt } from '../../sim/trace';
 import { freshQuestion } from '../../state/fresh';
 import { useProgress } from '../../state/progress';
 import { Glyph } from '../../ui/Glyph';
@@ -55,10 +55,10 @@ function Trace({ char, hint, locked, onDone }: { char: string; hint: number; loc
   const points = useMemo(() => strokes.map(samplePath), [strokes]);
   const [stroke, setStroke] = useState(0);
   const [at, setAt] = useState(0);
-  const pos = useRef({ stroke: 0, at: 0, notes: 0, finger: null as number | null });
+  const pos = useRef({ stroke: 0, at: 0, notes: 0, finger: null as number | null, last: null as Pt | null });
   const svg = useRef<SVGSVGElement>(null);
 
-  const toLocal = (e: PointerEvent): Pt => {
+  const toLocal = (e: { clientX: number; clientY: number }): Pt => {
     const m = svg.current!.getScreenCTM()!.inverse();
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m);
     return { x: p.x, y: p.y };
@@ -69,7 +69,14 @@ function Trace({ char, hint, locked, onDone }: { char: string; hint: number; loc
     const s = pos.current;
     const line = points[s.stroke];
     if (!line || locked || s.finger !== e.pointerId) return;
-    const next = advance(line, s.at, toLocal(e));
+    // ブラウザがまとめて届けた、途中の位置も使う（iOS の古い Safari にはない）
+    const steps = e.nativeEvent.getCoalescedEvents?.() ?? [];
+    let next = s.at;
+    for (const step of steps.length ? steps : [e]) {
+      const p = toLocal(step);
+      next = follow(line, next, s.last ?? p, p);
+      s.last = p;
+    }
     if (next === s.at) return;
     // 線の上を進むたびに 1 音ずつ上がる
     const notes = Math.floor(next / 3);
@@ -114,6 +121,7 @@ function Trace({ char, hint, locked, onDone }: { char: string; hint: number; loc
           // 星のちかくから始めたときだけ進む。遠いときは、星がはねて場所を教える
           if (dist(toLocal(e), head) <= TOLERANCE * 1.4) {
             pos.current.finger = e.pointerId;
+            pos.current.last = null;
             audio.tap();
             move(e);
           } else audio.pop(0.15);
