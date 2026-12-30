@@ -10,7 +10,16 @@ export function watchErrors(page: Page): string[] {
   return errors;
 }
 
+/** `E2E_SLOW=8` で、CI のように遅い機械をまねる（手元の Chrome だけ） */
+async function slowDown(page: Page) {
+  const rate = Number(process.env.E2E_SLOW ?? 0);
+  if (!rate) return;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate });
+}
+
 export async function openHome(page: Page) {
+  await slowDown(page);
   await page.goto(APP);
   await page.getByTestId('boot').click({ force: true });
   await expect(page.getByTestId('home-screen')).toBeVisible();
@@ -55,22 +64,34 @@ export async function spot(page: Page, name: string, i = 0): Promise<{ x: number
   );
 }
 
-/** 3D の物が落ちてきて、止まるまで待つ（GPU のない CI では、決まった秒数だと足りないことがある） */
+/**
+ * 3D の物が全部あらわれて、止まるまで待つ。
+ * GPU のない CI では描画がとても遅く、出てくる前（大きさがほぼ 0）のまま しばらく動かないことがあるので、大きさも見る。
+ */
 export async function settled(page: Page, name: string) {
   let prev = '';
   let same = 0;
   await expect
     .poll(
       async () => {
-        const p = await spot(page, name, 0).then(async (a) => {
-          const n = await countOf(page, name);
-          return `${n}/${Math.round(a.x)},${Math.round(a.y)}/${JSON.stringify(await spot(page, name, n - 1), (_k, v) => (typeof v === 'number' ? Math.round(v / 3) : v))}`;
-        }).catch(() => '');
-        same = p && p === prev ? same + 1 : 0;
-        prev = p;
+        const now = await page.evaluate((n) => {
+          type O = { name: string; updateWorldMatrix(a: boolean, b: boolean): void; matrixWorld: { elements: number[] }; traverse(f: (o: O) => void): void };
+          const s = (window as unknown as { __stage?: { scene: O } }).__stage;
+          const out: string[] = [];
+          s?.scene.traverse((o) => {
+            if (o.name !== n) return;
+            o.updateWorldMatrix(true, false);
+            const m = o.matrixWorld.elements;
+            const size = Math.hypot(m[0]!, m[1]!, m[2]!);
+            out.push(size < 0.3 ? 'hidden' : [m[12]!, m[13]!, m[14]!].map((v) => Math.round(v * 10)).join());
+          });
+          return !out.length || out.includes('hidden') ? '' : out.join('|');
+        }, name);
+        same = now && now === prev ? same + 1 : 0;
+        prev = now;
         return same;
       },
-      { timeout: 40_000, intervals: [300] },
+      { timeout: 60_000, intervals: [300] },
     )
     .toBeGreaterThanOrEqual(3);
 }

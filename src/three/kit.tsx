@@ -87,6 +87,12 @@ export function Face({ happy = false, z, size = 0.8, y = 0 }: { happy?: boolean;
   );
 }
 
+/**
+ * 1 コマで進める時間。描画が遅い端末でも、動きがスローモーションにならないようにする
+ * （ばねは中で細かく分けて計算するので、長くても発散しない）。止まっていた画面にもどったときだけ、とばしすぎないよう上限をつける。
+ */
+export const frameTime = (dt: number) => Math.min(dt, 0.3);
+
 /** ばね（目標へ行きすぎて、ゆれながら止まる） */
 export class Spring {
   v = 0;
@@ -125,7 +131,7 @@ export function Springy({ to, scale = 1, from, delay = 0, children, onTap, hop, 
   useFrame((_, raw) => {
     const g = ref.current;
     if (!g) return;
-    const dt = Math.min(raw, 0.05);
+    const dt = frameTime(raw);
     if (s.wait > 0) {
       s.wait -= dt;
       g.scale.setScalar(0.001);

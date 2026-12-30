@@ -4,7 +4,7 @@ import { Group, Plane, Raycaster, Vector2, Vector3 } from 'three';
 import { audio } from '../../audio/engine';
 import { spark } from '../../fx/particles';
 import { freshQuestion } from '../../state/fresh';
-import { mat, roundedBox, Spring, useFitCamera } from '../../three/kit';
+import { frameTime, mat, roundedBox, Spring, useFitCamera } from '../../three/kit';
 import { useScene3D } from '../../three/tunnel';
 import type { TurnProps } from '../types';
 import * as lines from './lines';
@@ -191,7 +191,7 @@ function DropIn({ children }: { children: ReactNode }) {
   const ref = useRef<Group>(null);
   const s = useMemo(() => new Spring(1.6, 260, 17), []);
   useFrame((_, dt) => {
-    if (ref.current) ref.current.position.y = s.to(0, Math.min(dt, 0.05));
+    if (ref.current) ref.current.position.y = s.to(0, frameTime(dt));
   });
   return <group ref={ref}>{children}</group>;
 }
@@ -217,7 +217,7 @@ function Piece({ id, cells, unit, home, goal, delay, spins, tapTurns, glow, name
   useFrame((_, raw) => {
     const g = ref.current;
     if (!g || !turn.current) return;
-    const dt = Math.min(raw, 0.05);
+    const dt = frameTime(raw);
     if (s.wait > 0) {
       s.wait -= dt;
       g.scale.setScalar(0.001);

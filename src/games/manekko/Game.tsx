@@ -4,7 +4,7 @@ import type { Group } from 'three';
 import { audio } from '../../audio/engine';
 import { spark } from '../../fx/particles';
 import { makeSequence } from '../../sim/math';
-import { Face, Spring, mat, useFitCamera } from '../../three/kit';
+import { Face, frameTime, Spring, mat, useFitCamera } from '../../three/kit';
 import { freshQuestion } from '../../state/fresh';
 import { useScene3D } from '../../three/tunnel';
 import { LISTEN, YOUR_TURN } from './lines';
@@ -125,7 +125,7 @@ function Puyo({ i, hits, glow, happy, onTap }: { i: number; hits: RefObject<numb
       s.last = hit;
       if (hit > 0) s.squash.v = 9;
     }
-    const q = s.squash.to(0, Math.min(dt, 0.05));
+    const q = s.squash.to(0, frameTime(dt));
     const b = audio.pulse() * (happy ? 0.16 : 0.05) + (glow ? Math.abs(Math.sin(performance.now() / 160)) * 0.18 : 0);
     g.scale.set(1 + b - q * 0.35, 1 - b + q * 0.7, 1 + b - q * 0.35);
     g.position.y = Math.max(0, q) * 0.9;
