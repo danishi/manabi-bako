@@ -27,12 +27,17 @@ export function orientations(cells: readonly Cell[]): Cell[][] {
   return up.flatMap((u) => [0, 1, 2, 3].map((t) => normal(turnY(u, t))));
 }
 
-/** 向きのちがいを無視した名前。`mirror` なら、鏡にうつした形も同じとみなす */
-export function solidKey(cells: readonly Cell[], mirror = true): string {
-  const all = orientations(cells).map(shapeKey);
-  if (mirror) all.push(...orientations(cells.map(([x, y, z]): Cell => [-x, y, z])).map(shapeKey));
-  return all.sort()[0]!;
+/** 向きのちがいを無視した名前。鏡にうつした形も同じとみなす（計算が重いので、おぼえておく） */
+export function solidKey(cells: readonly Cell[]): string {
+  const shape = shapeKey(cells);
+  let key = keys.get(shape);
+  if (key === undefined) {
+    const all = [...orientations(cells), ...orientations(cells.map(([x, y, z]): Cell => [-x, y, z]))].map(shapeKey);
+    keys.set(shape, (key = all.sort()[0]!));
+  }
+  return key;
 }
+const keys = new Map<string, string>();
 
 const STEPS: Cell[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 const add = (a: Cell, b: Cell): Cell => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
